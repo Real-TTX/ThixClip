@@ -47,12 +47,13 @@ public partial class MainWindow : MatWindow
         Width = settings.WindowWidth;
         Height = settings.WindowHeight;
 
-        // The title bar: the X (and Esc, Alt+F4) only hides, ThixClip keeps running in the tray / menu bar (DESK-06).
+        // The title bar: the X (and Alt+F4) only hides, ThixClip keeps running in the tray / menu bar (DESK-06) – unless "Anwendung ins
+        // Tray minimieren" is off: then the X ends it (CloseToTrayOrExit). Esc hides only into the tray, it never ends ThixClip.
         TitleBar.Logo = Ui.Logo;
         TitleBar.CloseRequested += (_, e) =>
         {
             e.Handled = true;
-            HideWindow(returnToPrevious: true);
+            CloseToTrayOrExit();
         };
 
         // The menu: the sections, Settings below the line, the version at the foot (= About), folded or open as last time.
@@ -198,6 +199,8 @@ public partial class MainWindow : MatWindow
             PasteTarget.RememberForeground(NativeHandle);
         }
 
+        // after the app in front was remembered: on macOS this brings ThixClip into the Dock and to the front
+        TrayBehavior.ApplyDock(windowShown: true);
         OpenForPicking();
         if (!SettingsService.Get().WelcomeShown)
         {
@@ -248,14 +251,33 @@ public partial class MainWindow : MatWindow
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        // The X (and Alt+F4) only hides: ThixClip keeps running in the tray / menu bar.
+        // The X (and Alt+F4) only hides: ThixClip keeps running in the tray / menu bar – unless "Anwendung ins Tray minimieren" is
+        // off: then it ends.
         if (!IsExiting)
         {
             e.Cancel = true;
-            HideWindow(returnToPrevious: true);
+            CloseToTrayOrExit();
         }
 
         base.OnClosing(e);
+    }
+
+    /// <summary>
+    /// Raised when closing the window should end ThixClip ("Anwendung ins Tray minimieren" is off); App ends it. Tests listen here instead of
+    /// ending the test host.
+    /// </summary>
+    public event EventHandler? ExitRequested;
+
+    /// <summary>The X, Alt+F4 and Cmd+W: into the tray when "Anwendung ins Tray minimieren" is on (macOS: out of the Dock as well), else ThixClip ends.</summary>
+    public void CloseToTrayOrExit()
+    {
+        if (!TrayBehavior.MinimizeToTray)
+        {
+            ExitRequested?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        HideWindow(returnToPrevious: true);
     }
 
     private void OpenForPicking()
@@ -289,6 +311,7 @@ public partial class MainWindow : MatWindow
     {
         IsActiveQuickWindow = false;
         Hide();
+        TrayBehavior.ApplyDock(windowShown: false);
         if (returnToPrevious)
         {
             PasteTarget.ReturnToPrevious();
@@ -312,6 +335,7 @@ public partial class MainWindow : MatWindow
             if (!IsActive && IsVisible && OwnedWindows.Count == 0)
             {
                 Hide();
+                TrayBehavior.ApplyDock(windowShown: false);
             }
         }, DispatcherPriority.Background);
     }
@@ -372,8 +396,9 @@ public partial class MainWindow : MatWindow
                 {
                     ShowSection(_history.Section);
                 }
-                else
+                else if (TrayBehavior.MinimizeToTray)
                 {
+                    // only into the tray: Esc never ends ThixClip (without the tray the window stays)
                     HideWindow(returnToPrevious: true);
                 }
 

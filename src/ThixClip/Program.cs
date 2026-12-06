@@ -7,7 +7,8 @@ internal static class Program
 {
     /// <summary>
     /// One program for everything (App decides): the application and - on Windows - its setup.
-    /// The application ends only through "Beenden" (tray / menu bar), not when its window closes.
+    /// The application ends through "Beenden" (tray / menu bar) – when its window closes only with "Anwendung ins Tray minimieren" off
+    /// (TrayBehavior).
     /// </summary>
     [STAThread]
     public static int Main(string[] args)
@@ -36,8 +37,9 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            // A clipboard tool lives in the menu bar: no Dock icon, the window comes and goes with the shortcut.
-            .With(new MacOSPlatformOptions { ShowInDock = false })
+            // "Anwendung ins Tray minimieren" on: a clipboard tool lives in the menu bar, the window comes and goes with the shortcut and the
+            // Dock shows it only while the window was opened from the menu bar (TrayBehavior); off: an ordinary app in the Dock
+            .With(new MacOSPlatformOptions { ShowInDock = !ThixClip.Core.Business.SettingsService.Get().MinimizeToTray })
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
 }

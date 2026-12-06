@@ -29,6 +29,10 @@
 - **Tray / Menüleiste**, **Autostart**, **Setup** (Windows) bzw. **App-Bundle + DMG** (macOS), **OTA-Updates** mit
   optionalem **Full-Auto-Update**. Nach „Update installieren“ kommt ThixClip mit seinem Fenster zurück, ein Update im
   Hintergrund startet es wieder still im Tray.
+- **Anwendung ins Tray minimieren** (Einstellungen › Allgemein, vorausgewählt): Schließen versteckt das Fenster, ThixClip
+  läuft im Infobereich / in der Menüleiste weiter (macOS: im Dock nur, solange das Fenster aus der Menüleiste geöffnet ist).
+  Aus: kein Symbol im Tray, Schließen beendet ThixClip, jeder Start zeigt das Fenster, auf dem Mac eine gewöhnliche App im Dock;
+  das Tastenkürzel öffnet und schließt das Fenster in beiden Fällen.
 - **MatCloud** (die Cloud der Thix-Apps, eigenes Repository, Docker, Port 4950): Einträge, Favoriten und Löschungen werden
   zwischen allen Geräten abgeglichen, im Browser liest, sucht, kopiert und ergänzt man den Verlauf auch unterwegs.
   Angemeldet wird **im Browser** (jedes Konto der MatCloud, auch eines über MatIdentity ohne Passwort): ThixClip zeigt einen
@@ -62,7 +66,7 @@
 | `Strg/⌘ + ,` | Einstellungen |
 | `Strg/⌘ + B` | Menü ein- / ausklappen |
 | `Strg/⌘ + Umschalt + P` | Aufzeichnung pausieren (mit Dauer) / fortsetzen |
-| `Esc` | Suche leeren, dann schließen (der Fokus geht zurück in die vorherige App) |
+| `Esc` | Suche leeren, dann schließen (der Fokus geht zurück in die vorherige App; ohne „Anwendung ins Tray minimieren“ bleibt das Fenster) |
 
 Die Version unten links („Version 1.0.0 · release“) öffnet „Über ThixClip“ (eingeklappt: das ⓘ-Symbol), der Knopf daneben klappt
 das Menü ein. Liegt ein Update bereit, steht „Update auf …“ darüber; „Über ThixClip“ führt mit „Update installieren …“ zu
@@ -80,24 +84,26 @@ Einstellungen › Updates.
 
 **Windows** – `ThixClipSetup.exe` aus dem [Release-Kanal](https://github.com/Real-TTX/ThixClip/releases/tag/release-channel)
 starten (rund 38 MB). Installiert pro Benutzer nach `%LocalAppData%\Programs\ThixClip` (ohne Administratorrechte), mit
-Startmenü, „Installierte Apps“, optional Autostart, Desktop-Verknüpfung und automatischen Updates (vorausgewählt).
+Startmenü, „Installierte Apps“, optional Autostart, „Anwendung ins Tray minimieren“, Desktop-Verknüpfung und automatischen
+Updates (vorausgewählt).
 Deinstallieren über „Installierte Apps“.
 
 **Ohne Fenster** (ThixLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
 was angeboten wird, steht in `src/ThixClip.Core/installer.json` und im Update-Manifest unter `installer`):
 
 ```
-ThixClipSetup.exe --quiet --desktop-shortcut=yes --autostart=no --automatic-updates=yes [--start]
+ThixClipSetup.exe --quiet --desktop-shortcut=yes --autostart=no --automatic-updates=yes --minimize-to-tray=yes [--start]
 ThixClip.exe --configure --autostart=yes        # nur anwenden (macOS: nach dem Kopieren des Bundles)
 ThixClip.exe --uninstall --quiet
 ```
 
-Nicht angegebene Optionen: bei der Erstinstallation der Standard (Autostart und automatische Updates an,
-Desktop-Verknüpfung aus), bei einem Update bleibt es, wie es ist. ThixClip öffnet keine Dateien: `--file-types` nimmt nur
+Nicht angegebene Optionen: bei der Erstinstallation der Standard (Autostart, automatische Updates und „Anwendung ins Tray
+minimieren“ an, Desktop-Verknüpfung aus), bei einem Update bleibt es, wie es ist. ThixClip öffnet keine Dateien: `--file-types` nimmt nur
 `none` oder `default`. Ein falscher Wert bricht mit Exit-Code 2 ab, ohne etwas zu installieren.
 
 **macOS** – `ThixClip-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixClip in „Programme“ ziehen.
-ThixClip lebt in der Menüleiste. Zum Einfügen in andere Apps fragt macOS einmal nach der Erlaubnis
+ThixClip lebt in der Menüleiste (ins Dock kommt es nur, solange sein Fenster aus der Menüleiste geöffnet ist; ohne „Anwendung
+ins Tray minimieren“ ist es eine gewöhnliche App im Dock). Zum Einfügen in andere Apps fragt macOS einmal nach der Erlaubnis
 „Bedienungshilfen“ (ohne sie wird nur kopiert). Die App ist (noch) ad hoc signiert: beim ersten Start Rechtsklick › Öffnen.
 
 **Cloud** – die Cloud ist **MatCloud**, die gemeinsame Cloud aller Thix-Apps (eigenes Repository `MatCloud`, Docker,
