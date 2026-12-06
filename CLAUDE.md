@@ -59,7 +59,8 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
   tray, hotkey, network or update check (the code of `main-cloud-code` is a fixed one). Same output every run; MatDesign shows them and the README uses them. `UiTests` runs
   it in-process. A new window or page: add it to `Snapshot.cs` (and `FileNames`), look at the pictures. Pictures for the
   README or MatDesign come from here only: the screenshots of the UI tests show the real computer name and today's date.
-- `scripts/package-macos.sh` builds `ThixClip.app` (Info.plist with `LSUIElement`, icns, ad-hoc signature), the update zip and the dmg.
+- `scripts/package-macos.sh` builds `ThixClip.app` (Info.plist WITHOUT `LSUIElement` – the Dock follows "Anwendung ins Tray
+  minimieren", TrayBehavior –, icns, ad-hoc signature), the update zip and the dmg.
 
 ## Map
 
@@ -70,7 +71,8 @@ src/ThixClip.Core     (no UI) models, business layer (static classes), infrastru
                       WaitResult, MatCloudClient + CloudException, CloudHandoff (the sign-in ThixLauncher leaves for ThixClip), Sync.cs (the general sync, unused by ThixClip),
                       Clip/ClipContract (routes /api/v1/clip/...: Settings, Changes, Wait, Push, Image, Thumbnail; ClipDto, ClipChangeSet,
                       ClipPush*, ClipSettings, limits, retention choices), Clip/ClearRange (the ranges of "Verlauf löschen", the same in the browser)
-  Models/             ClipEntry (immutable record; OcrState, SyncState), AppSettings (+ CloudSettings), ClipQuery, Hotkey, BusinessException,
+  Models/             ClipEntry (immutable record; OcrState, SyncState), AppSettings (+ CloudSettings; MinimizeToTray = "Anwendung ins
+                      Tray minimieren", on by default), ClipQuery, Hotkey, BusinessException,
                       InstallerConfig (+ InstallerSwitch, InstallerFileType, InstallChoices, SetupAction, SetupRequest)
   Business/           ClipService (the history in memory + HistoryStore: capture, dedupe by content hash, query/search incl. OCR,
                       favourite/pin/delete, ClearHistory(ClearRange) by last copy time, BrowserLink / ReadImageToView for the viewer (AppPaths.OpenDirectory: files of old versions, emptied at start), retention, the sync hooks), ClipboardMonitor (polls the change counter, 250 ms),
@@ -86,9 +88,10 @@ src/ThixClip.Core     (no UI) models, business layer (static classes), infrastru
                       the marker "show-window-after-update" in the update folder (ShowWindowAfterUpdate, written before the
                       installer starts, stale after 15 min) and the restart shows the window once; a background update stays in the tray),
                       InstallerOptions (SETUP-08 of MatDesign: installer.json – embedded, and as "installer" in the update
-                      manifest – says what the setup offers: desktop shortcut, autostart, automatic updates, no file types
-                      ("fileTypes": [], ThixClip opens no files); the command line --quiet / --update / --configure
-                      [--desktop-shortcut=yes|no --autostart=yes|no --automatic-updates=yes|no --file-types=none|default]
+                      manifest – says what the setup offers: desktop shortcut, autostart, automatic updates, minimizeToTray
+                      ("Anwendung ins Tray minimieren", default on), no file types ("fileTypes": [], ThixClip opens no files); the
+                      command line --quiet / --update / --configure [--desktop-shortcut=yes|no --autostart=yes|no
+                      --automatic-updates=yes|no --minimize-to-tray=yes|no --file-types=none|default]
                       [--start], a wrong value = exit code 2, nothing installed; a bare --autostart stays the start at sign-in;
                       Current/Apply; the setup assistant's switches come from it (ThixClipSetup.Options/Choices)),
                       SampleHistory (the mockup's history, drawn with Skia: UI tests and snapshots, only into a test/temp folder)
@@ -109,12 +112,19 @@ src/ThixClip          (Avalonia app)
                       Initialize installs MatDesktop's theme with ThixClip's accent (App.Accent, #2F6FED) and the app icon of every window (MatThemeOptions.Icon), MatText in German
   MatDesktop/         COPY of MatDesign's desktop toolkit (never edited here, see Build / run / test): MatTheme, MatWindow, MatTitleBar, MatNav,
                       MatIcon, MatSettingRow/MatFormField, MatTray/MatTrayMenu/MatTrayIcons, MatNotification, MatSetupWindow, MatVersion ...
+  TrayBehavior        "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray): Title / Description (Windows / macOS words, the same in
+                      Einstellungen, the setup and ThixLauncher), ApplyTrayIcon (the tray icon only while on; at start and on
+                      SettingsService.Changed – the TrayIcon object stays, notifications are MatNotification windows), ApplyDock (macOS:
+                      the activation policy – regular while the window opened from the menu bar / a second start / the Dock is shown,
+                      accessory when it hides; the shortcut's quick window stays out of the Dock; off: always in the Dock; Program sets
+                      ShowInDock from the setting). Off: no tray icon, the X / Alt+F4 / Cmd+W end ThixClip (MainWindow.ExitRequested →
+                      App.ExitApplication), every start shows the window; Esc hides only while on, it never ends ThixClip
   Ui                  helpers: app icon and logo, Theme(key) for object initializers, the UI thread, opening addresses (OpenExternalForTests:
                       tests never open a browser), texts of times
   UiWatchdog          knocks on the UI thread every second; 8 s without an answer = hang report (ProblemReports.WriteHang)
   SelfTest            --self-test of the published program (CI)
   Snapshot            --snapshot <folder>: every window as PNG, headless (see Build / run / test)
-  MainWindow          a MatWindow: MatTitleBar (logo and word mark; search, pause button: framed "Pausieren" / warning "Fortsetzen · pausiert bis …",
+  MainWindow          a MatWindow (closing goes through CloseToTrayOrExit: on, it hides into the tray, off, ExitRequested): MatTitleBar (logo and word mark; search, pause button: framed "Pausieren" / warning "Fortsetzen · pausiert bis …",
                       shortcut chip; caption buttons on Windows / traffic lights on macOS), MatNav (sections, Settings; at its foot the
                       retention card and the cloud state in MatNav.Foot, a waiting update as MatNav's link (UpdateVersion -> About),
                       "Version x · channel" = about; folds to a 68 px rail with Ctrl/Cmd+B or the button at its foot, remembered in
@@ -132,7 +142,8 @@ src/ThixClip          (Avalonia app)
   Tray/               TrayIcon: MatTrayMenu + MatTray (TRAY-01 order: "ThixClip 1.0.0", the state, "ThixClip öffnen", own items = last five
                       entries, then a group pause …/resume, sync; Open shows the shortcut, the tooltip "Öffnen mit …"; filled again in MatTray.MenuOpening; Einstellungen, Log-Ordner, update, Beenden); state Läuft (green dot) or paused (amber
                       dot with a pause sign, MatState.Custom); notifications are MatNotification
-  Setup/              ThixClipSetup: MatSetupWindow for install (Welcome → Options → Progress → Finish), update and uninstall; the work is
+  Setup/              ThixClipSetup: MatSetupWindow for install (Welcome → Options → Progress → Finish; the switches autostart, "tray",
+                      shortcut, updates from installer.json), update and uninstall; the work is
                       InstallService on a background task
   Dialogs/            ConfirmDialog, ClearHistoryDialog ("Verlauf löschen" as in a browser: range list with counts, Enter deletes;
                       Ctrl/Cmd+Shift+Delete or the button below the list), PauseDialog (how long), ViewerDialog ("Öffnen" inside ThixClip: image fitted / 100 %, text selectable; Enter pastes, Ctrl/Cmd+C copies, Esc closes – no other program, no file), ProblemReportDialog (crash / hang
