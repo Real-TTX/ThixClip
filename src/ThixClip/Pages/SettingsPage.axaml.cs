@@ -53,6 +53,8 @@ public partial class SettingsPage : UserControl
                 AutostartService.Disable();
             }
         });
+        TrayRow.Description = TrayBehavior.Description;
+        TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
         PasteSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { PasteOnSelect = PasteSwitch.IsChecked == true }));
         CloseAfterCopySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { CloseAfterCopy = CloseAfterCopySwitch.IsChecked == true }));
         HideSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { HideOnDeactivate = HideSwitch.IsChecked == true }));
@@ -104,6 +106,8 @@ public partial class SettingsPage : UserControl
             HotkeyResetButton.IsVisible = settings.Hotkey != HotkeyService.DefaultHotkey;
             AutostartSwitch.IsChecked = AutostartService.IsEnabled();
             AutostartSwitch.IsEnabled = AutostartService.IsSupported && !locked;
+            TraySwitch.IsChecked = settings.MinimizeToTray;
+            TraySwitch.IsEnabled = !locked;
             PasteSwitch.IsChecked = settings.PasteOnSelect;
             HideSwitch.IsChecked = settings.HideOnDeactivate;
             CloseAfterCopySwitch.IsChecked = settings.CloseAfterCopy;
