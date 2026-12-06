@@ -29,6 +29,10 @@
               <mat:MatSettingRow Title="Bei der Anmeldung starten" Description="ThixClip startet unsichtbar im Infobereich / in der Menüleiste.">
                 <ToggleSwitch x:Name="AutostartSwitch" OnContent="" OffContent="" AutomationProperties.Name="Bei der Anmeldung starten" />
               </mat:MatSettingRow>
+              <!-- "Anwendung ins Tray minimieren" (TrayBehavior: its description says what it does on this system) -->
+              <mat:MatSettingRow x:Name="TrayRow" Title="Anwendung ins Tray minimieren">
+                <ToggleSwitch x:Name="TraySwitch" OnContent="" OffContent="" AutomationProperties.Name="Anwendung ins Tray minimieren" />
+              </mat:MatSettingRow>
               <mat:MatSettingRow Title="Nach Auswahl direkt einfügen"
                                    Description="Enter oder Doppelklick fügt den Eintrag in die App ein, aus der du ThixClip geöffnet hast. Aus: nur kopieren.">
                 <ToggleSwitch x:Name="PasteSwitch" OnContent="" OffContent="" AutomationProperties.Name="Nach Auswahl direkt einfügen" />

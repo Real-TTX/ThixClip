@@ -48,6 +48,13 @@ public sealed record AppSettings
     /// <summary>Full auto update: install new versions without asking (on by default, the setup offers it).</summary>
     public bool InstallUpdatesAutomatically { get; init; } = true;
 
+    /// <summary>
+    /// "Anwendung ins Tray minimieren" (installer.json, Einstellungen › Allgemein): on, the icon in the tray (macOS: the menu bar, in the Dock
+    /// only while the window is open) and closing the window only hides it; off, no tray icon, closing the window ends ThixClip and a start
+    /// in the background shows the window. On by default: ThixClip lives in the tray and opens with its shortcut.
+    /// </summary>
+    public bool MinimizeToTray { get; init; } = true;
+
     /// <summary>Size of the main window (device-independent pixels).</summary>
     public double WindowWidth { get; init; } = 1180;
 
