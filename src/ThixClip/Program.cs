@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using MatDesktop;
 
 namespace ThixClip;
 
@@ -37,10 +36,8 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            // macOS: the menu of the program has its own items in German (ausblenden, beenden …), MatAppMenu
-            .UseMatAppMenu()
-            // A clipboard tool lives in the menu bar: no Dock icon, the window comes and goes with the shortcut. These options replace the ones
-            // UseMatAppMenu set (which would show the Dock icon), so they leave out Avalonia's standard items of the menu too.
+            // A clipboard tool lives in the menu bar: no Dock icon, the window comes and goes with the shortcut. The menu of the program has its
+            // own items in German (ausblenden, beenden …: MatAppMenu reads DisableDefaultApplicationMenuItems; no UseMatAppMenu, whose options would replace these).
             .With(new MacOSPlatformOptions { ShowInDock = false, DisableDefaultApplicationMenuItems = true })
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
