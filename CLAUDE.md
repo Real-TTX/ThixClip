@@ -46,7 +46,10 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 - **MatDesktop** (`src/ThixClip/MatDesktop/`, compiled into the app) is a COPY from MatDesign: never edit it here. Change it in
   MatDesign and copy it again there with `node tools/matdesktop-copy.js <path>/ThixClip/src/ThixClip`; the copy writes
   `matdesktop.version` (the hash of every file) and `UiTests.The_copy_of_MatDesktop_is_unchanged` holds the files to it. Its
-  README (MatDesign `src/MatDesktop/README.md`) lists the resource keys and control themes.
+  README (MatDesign `src/MatDesktop/README.md`) lists the resource keys and control themes. The copy is MatDesktop 0.5.0.
+  The menu of the program on macOS is MatDesktop's (`UseMatAppMenu()` in `Program`, `MatAppMenu.Install` in `App.Initialize`; the program's own
+  `MacOSPlatformOptions` – no Dock icon – also set `DisableDefaultApplicationMenuItems`): "Über ThixClip" opens the main window on About,
+  "Einstellungen …" (⌘,) on the settings.
 - The Windows publish (win-x64) is a **trimmed** single file (`TrimMode=partial`: only trimmable libraries shrink, our own
   assemblies stay whole; about 38 MB). No `dynamic`, no built-in COM: COM goes through `[GeneratedComInterface]`
   (`Platform/Windows/ShellLink`). `ThixClip.exe --self-test <report>` checks the published program (JSON, SQLite, Skia,
