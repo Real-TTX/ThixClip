@@ -109,7 +109,7 @@ src/ThixClip.Core     (no UI) models, business layer (static classes), infrastru
 src/ThixClip          (Avalonia app)
   Program / App       start-up: ProblemReports first, self test, Windows setup mode, single instance (MatSingleInstance), services, tray,
                       hotkey, prewarm, timers, TogglePauseAsync (the pause dialog for header, tray, settings, Ctrl/Cmd+Shift+P);
-                      Initialize installs MatDesktop's theme with ThixClip's accent (App.Accent, #2F6FED) and the app icon of every window (MatThemeOptions.Icon), MatText in German
+                      Initialize installs MatDesktop's theme with ThixClip's accent (App.Accent, #C026D3) and the app icon of every window (MatThemeOptions.Icon), MatText in German
   MatDesktop/         COPY of MatDesign's desktop toolkit (never edited here, see Build / run / test): MatTheme, MatWindow, MatTitleBar, MatNav,
                       MatIcon, MatSettingRow/MatFormField, MatTray/MatTrayMenu/MatTrayIcons, MatNotification, MatSetupWindow, MatVersion ...
   Ui                  helpers: app icon and logo, Theme(key) for object initializers, the UI thread, opening addresses (OpenExternalForTests:

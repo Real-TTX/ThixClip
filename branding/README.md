@@ -1,7 +1,7 @@
 # ThixClip – Logo
 
-Ein Klemmbrett vor einem zweiten Blatt (der Verlauf) auf einer blauen Kachel. Akzentfarbe **#2F6FED**, dunkles Blau
-**#163E9E**, Verlauf der Kachel **#5A9CFF → #1E5BE6**.
+Ein Klemmbrett vor einem zweiten Blatt (der Verlauf) auf einer Kachel. Hauptfarbe und UI-Akzent **#C026D3**
+(weißer Text darauf 4,7 : 1), Kachel und Abstufungen nach dem Icon-System (Matthix.Apps `docs/ICONS.md`).
 
 | Datei | Detailstufe | Einsatz |
 |---|---|---|
