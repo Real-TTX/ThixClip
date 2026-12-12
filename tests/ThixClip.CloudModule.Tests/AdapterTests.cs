@@ -22,6 +22,8 @@ public sealed class AdapterTests
         Assert.Equal(("clip", "/Clip", "clipboard", "Zwischenablage", "_ClipMenu"), (Module.AppId, Module.Home, Module.Icon, Module.MenuTitle, Module.MenuPartial));
         Assert.Equal(MatCloud.Contract.Clip.ClipContract.MaxImageBytes + 2 * 1024 * 1024, Module.MaxRequestBodyBytes);
         Assert.Equal([typeof(ClipDb)], Module.DbContexts);
+        Assert.Equal(["/_content/MatUi/css/matui-razor.css", "/_content/ThixClip.Web/css/clip.css"], Module.Stylesheets);
+        Assert.Equal(["/_content/ThixClip.Web/js/clip-image.js"], Module.Scripts);
         ICloudModule contract = Module;
         Assert.False(contract.UsesGeneralSync);
         Assert.Empty(contract.SyncCollections);

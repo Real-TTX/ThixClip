@@ -30,6 +30,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- MatUi's Razor helpers (mat-field, mat-buttons, _MatToolbar, UiHtml, UiDates, UiPageModel): no copy of them here (MatDesign docs/RAZOR.md) -->
+    <PackageReference Include="MatUi" Version="$(MatUiVersion)" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />

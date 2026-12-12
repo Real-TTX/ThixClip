@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using ThixClip.Web.Business;
 using MatCloud.Contract;
 using MatCloud.Contract.Clip;
-using ThixClip.Web.Controls;
+using MatUi.Razor;
 using ThixClip.Web.Presentation;
 
 namespace ThixClip.Web.Pages.Clip;

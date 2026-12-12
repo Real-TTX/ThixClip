@@ -133,7 +133,8 @@ public sealed partial class ApiTests
         var clip = await browser.GetStringAsync(clipUrl);
         Assert.Contains("Link öffnen", clip);
         Assert.Contains($"data-confirm=\"{WebUtility.HtmlEncode("Diesen Eintrag löschen? Er verschwindet auch auf allen Geräten.")}\"", clip);
-        Assert.Contains("clip-btn-row", clip);
+        Assert.Contains("mat-btn-row--form", clip);
+        Assert.Contains("/_content/MatUi/css/matui-razor.css", clip);
         Assert.Contains("_content/ThixClip.Web/js/clip-image.js", clip);
 
         var list = await browser.GetStringAsync("/Clip?kind=link");

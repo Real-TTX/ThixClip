@@ -85,6 +85,17 @@ public sealed partial class LayerTests
     }
 
     [Fact]
+    public void TheProductKeepsNoCopyOfMatUisRazorHelpers()
+    {
+        // the form field, the button row, the toolbar, the pager, the empty state, icons and dates are MatUi's (package MatUi, MatDesign docs/RAZOR.md)
+        var assembly = typeof(ClipWeb).Assembly;
+        Assert.Contains(assembly.GetReferencedAssemblies(), a => a.Name == "MatUi");
+        Assert.DoesNotContain(assembly.GetTypes(), t => typeof(Microsoft.AspNetCore.Razor.TagHelpers.ITagHelper).IsAssignableFrom(t));
+        string[] helpers = ["ToolbarModel", "PagerModel", "EmptyStateModel", "FilterField", "SortOption", "Choice", "ListQuery", "UiDates", "UiHtml"];
+        Assert.DoesNotContain(assembly.GetTypes(), t => helpers.Contains(t.Name));
+    }
+
+    [Fact]
     public void ThePagesLiveUnderClipAndOnlyTheMenuIsShared()
     {
         // a host serves many libraries: Pages/_ViewStart.cshtml or Pages/_ViewImports.cshtml, a page or a partial at a path another library has,

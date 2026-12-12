@@ -37,7 +37,10 @@ public sealed class TestHost : IAsyncDisposable
         builder.WebHost.UseTestServer();
         builder.Logging.ClearProviders();
         builder.Services.AddClipWeb<FakeHost>(_ => connection);
-        builder.Services.AddRazorPages().AddApplicationPart(typeof(ClipWeb).Assembly).AddApplicationPart(typeof(TestHost).Assembly);
+        builder.Services.AddRazorPages()
+            .AddApplicationPart(typeof(ClipWeb).Assembly)
+            .AddApplicationPart(typeof(MatUi.Razor.UiHtml).Assembly)
+            .AddApplicationPart(typeof(TestHost).Assembly);
         builder.Services.AddAuthentication(TestSignIn.Scheme).AddScheme<AuthenticationSchemeOptions, TestSignIn>(TestSignIn.Scheme, null);
         builder.Services.AddAuthorization();
 

@@ -45,6 +45,15 @@ public static class ClipWeb
     /// <summary>The partial (in <c>Pages/Shared</c>) that draws the entries of the menu; its model is whether it is the menu shown.</summary>
     public const string MenuPartial = "_ClipMenu";
 
+    /// <summary>
+    /// The stylesheets the host links in the head of every page under <see cref="Home"/>, after its own (MatUi): the few styles of MatUi's Razor
+    /// helpers (MatUi.Razor, from the package MatUi) and ThixClip's own.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Stylesheets = ["/_content/MatUi/css/matui-razor.css", "/_content/ThixClip.Web/css/clip.css"];
+
+    /// <summary>The scripts the host adds (deferred, in order) to every page under <see cref="Home"/>: copying a picture into the clipboard.</summary>
+    public static readonly IReadOnlyList<string> Scripts = ["/_content/ThixClip.Web/js/clip-image.js"];
+
     /// <summary>The largest body of a request: a picture up to the limit of the contract, plus room for a form around it.</summary>
     public const long MaxRequestBodyBytes = ClipContract.MaxImageBytes + 2 * 1024 * 1024;
 

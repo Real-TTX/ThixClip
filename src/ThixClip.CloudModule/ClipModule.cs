@@ -27,6 +27,12 @@ public sealed class ClipModule : ICloudModule
 
     public long? MaxRequestBodyBytes => ClipWeb.MaxRequestBodyBytes;
 
+    /// <summary>MatUi's Razor styles and ThixClip's own, in the head of every page under <see cref="Home"/> (since MatCloud.Modules 1.2).</summary>
+    public IReadOnlyList<string> Stylesheets => ClipWeb.Stylesheets;
+
+    /// <summary>ThixClip's own scripts on its pages (the picture into the clipboard).</summary>
+    public IReadOnlyList<string> Scripts => ClipWeb.Scripts;
+
     /// <summary>ThixClip's own context; MatCloud runs its migrations (history in <c>clip."__EFMigrationsHistory"</c>) after its own.</summary>
     public IReadOnlyList<Type> DbContexts => [typeof(ClipDb)];
 

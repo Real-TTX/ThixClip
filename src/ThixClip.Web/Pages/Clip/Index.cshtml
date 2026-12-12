@@ -6,21 +6,19 @@
     ViewData["Crumbs"] = new List<(string, string?)> { ("Zwischenablage", null), ("Verlauf", null) };
 }
 
-<partial name="_ClipStyles" />
-
 @section TopActions {
     <partial name="_ClipTopActions" />
 }
 
 @* The list reloads itself when another device changes something (clip-live.js waits on /live/clip/revision). *@
 <div class="mat-list" data-live data-live-revision="@Model.Result.Latest">
-    <partial name="_ClipToolbar" model="Model.Toolbar" />
+    <partial name="_MatToolbar" model="Model.Toolbar" />
 
     <div class="clip-live-region" data-live-region>
         @if (Model.Result.Items.Count == 0)
         {
             var first = Model.Result.Total == 0;
-            <partial name="_ClipEmpty" model="@(new EmptyStateModel("clipboard", first ? "Noch nichts kopiert" : "Nichts gefunden",
+            <partial name="_MatEmpty" model="@(new EmptyStateModel("clipboard", first ? "Noch nichts kopiert" : "Nichts gefunden",
                 first ? "Sobald du auf einem Gerät mit ThixClip etwas kopierst, erscheint es hier. Oder lege hier einen Eintrag an – er ist sofort auf allen Geräten."
                       : "Kein Eintrag passt zur Suche oder zu den Filtern.",
                 first, "/Clip/Edit", "Neuer Eintrag", Model.Toolbar.UrlReset()))" />
@@ -42,7 +40,7 @@
                                     }
                                     else
                                     {
-                                        <span class="mat-item__tile">@Ui.Icon(ClipContent.KindIcon(c.Kind))</span>
+                                        <span class="mat-item__tile">@UiHtml.Icon(ClipContent.KindIcon(c.Kind))</span>
                                     }
                                 </span>
                                 <span class="mat-item__body">
@@ -65,18 +63,18 @@
                                         }
                                         @if (c.IsPinned)
                                         {
-                                            <span class="mat-pill mat-pill--plain clip-pill">@Ui.Icon("pin")Angeheftet</span>
+                                            <span class="mat-pill mat-pill--plain clip-pill">@UiHtml.Icon("pin")Angeheftet</span>
                                         }
                                         <span>@ClipContent.KindName(c.Kind)@(c.Source is null ? "" : " · " + c.Source)</span>
                                     </span>
                                 </span>
-                                <span class="mat-item__end"><span class="mat-item__note">@Dates.Short(Model.Toolbar.Sort == "created" ? c.CreatedDate : c.CopiedDate)</span></span>
+                                <span class="mat-item__end"><span class="mat-item__note">@UiDates.Short(Model.Toolbar.Sort == "created" ? c.CreatedDate : c.CopiedDate)</span></span>
                             </a>
                             <div class="mat-item__aside">
                                 <form method="post" asp-page-handler="Favorite" asp-route-id="@c.Id" asp-route-on="@(!c.IsFavorite)">
                                     <input type="hidden" name="returnUrl" value="@Model.Here" />
                                     <button type="submit" class="mat-btn mat-btn--ghost mat-btn--icon clip-star @(c.IsFavorite ? "is-on" : "")" aria-pressed="@(c.IsFavorite ? "true" : "false")"
-                                            aria-label="@(c.IsFavorite ? "Aus den Favoriten nehmen" : "Zu den Favoriten")" data-tip="@(c.IsFavorite ? "Favorit" : "Zu den Favoriten")">@Ui.Icon("star")</button>
+                                            aria-label="@(c.IsFavorite ? "Aus den Favoriten nehmen" : "Zu den Favoriten")" data-tip="@(c.IsFavorite ? "Favorit" : "Zu den Favoriten")">@UiHtml.Icon("star")</button>
                                 </form>
                             </div>
                         </li>
@@ -85,25 +83,25 @@
             </ul>
         }
 
-        <partial name="_ClipPager" model="Model.Pager" />
+        <partial name="_MatPager" model="Model.Pager" />
     </div>
 
     @* An empty history offers its first entry in the empty state; the actions are for a history that has entries. *@
     @if (Model.Result.Total > 0)
     {
         <div class="mat-actions">
-            <a class="mat-btn mat-btn--primary" href="/Clip/Edit">@Ui.Icon("plus")<span>Neuer Eintrag</span></a>
+            <a class="mat-btn mat-btn--primary" href="/Clip/Edit">@UiHtml.Icon("plus")<span>Neuer Eintrag</span></a>
             <span class="mat-btn-row__spacer"></span>
-            <button type="button" class="mat-btn mat-btn--danger" data-dialog-open="clips-clear">@Ui.Icon("trash")<span>Verlauf löschen …</span></button>
+            <button type="button" class="mat-btn mat-btn--danger" data-dialog-open="clips-clear">@UiHtml.Icon("trash")<span>Verlauf löschen …</span></button>
         </div>
 
         @* "Verlauf löschen" as in a browser: a range, then delete. The shortest range is chosen, so a quick Enter never takes more than the last hour. *@
         <dialog class="mat-dialog mat-dialog--sm" id="clips-clear" aria-labelledby="clips-clear-title">
             <form method="post" asp-page-handler="Clear" class="mat-dialog__form">
                 <div class="mat-dialog__head">
-                    @Ui.Icon("trash")
+                    @UiHtml.Icon("trash")
                     <h2 class="mat-dialog__title" id="clips-clear-title">Verlauf löschen</h2>
-                    <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-dialog__close" data-dialog-close aria-label="Schließen">@Ui.Icon("x")</button>
+                    <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-dialog__close" data-dialog-close aria-label="Schließen">@UiHtml.Icon("x")</button>
                 </div>
                 <div class="mat-dialog__body mat-form">
                     <fieldset class="mat-field mat-fieldset">
@@ -119,7 +117,7 @@
                 </div>
                 <div class="mat-dialog__foot">
                     <div class="mat-btn-row mat-btn-row--plain">
-                        <button type="submit" class="mat-btn mat-btn--danger">@Ui.Icon("trash")<span>Löschen</span></button>
+                        <button type="submit" class="mat-btn mat-btn--danger">@UiHtml.Icon("trash")<span>Löschen</span></button>
                         <button type="button" class="mat-btn mat-btn--secondary" data-dialog-close>Abbrechen</button>
                     </div>
                 </div>

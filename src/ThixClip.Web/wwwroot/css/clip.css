@@ -1,5 +1,5 @@
-/* ThixClip in the browser: the few looks of its pages that the toolkit (MatUi) does not have. Loaded by every page of ThixClip
-   (Pages/Clip/_ClipStyles.cshtml), only MatUi's tokens (--mat-*) inside, so it follows light, dark and the host's look. */
+/* ThixClip in the browser: the few looks of its pages that neither the toolkit (MatUi) nor its Razor helpers (matui-razor.css) have. Linked
+   by the host on every page of ThixClip (ClipWeb.Stylesheets), only MatUi's tokens (--mat-*) inside, so it follows light, dark and the host's look. */
 
 /* ---- The history ------------------------------------------------------------------------------------------------------ */
 /* the part of the list that the live script replaces: its children are items of the list, as if the wrapper were not there */
@@ -41,12 +41,6 @@
 
 /* ---- Phones ----------------------------------------------------------------------------------------------------------- */
 @media (max-width: 599px) {
-  .clip-btn-row { flex-wrap: nowrap; }
-  .clip-btn-row .clip-btn-collapse > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .clip-btn-row .clip-btn-collapse { padding-inline: var(--mat-space-3); }
-  /* a row with five buttons (a picture: save, back, copy, download, delete) shows icons only, the first one too, so that it stays one row */
-  .clip-btn-row:has(> :nth-child(6)) > .mat-btn--primary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .clip-btn-row:has(> :nth-child(6)) > .mat-btn--primary { padding-inline: var(--mat-space-3); }
   .clip-facts dd { text-align: left; }
   .clip-facts { grid-template-columns: 1fr; }
   .clip-facts dt { border-bottom: 0; padding-bottom: 0; }

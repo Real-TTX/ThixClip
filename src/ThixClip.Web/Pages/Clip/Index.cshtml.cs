@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using ThixClip.Web.Business;
 using MatCloud.Contract;
 using MatCloud.Contract.Clip;
-using ThixClip.Web.Controls;
+using MatUi.Razor;
 using ThixClip.Web.Presentation;
 
 namespace ThixClip.Web.Pages.Clip;
@@ -54,8 +54,8 @@ public sealed class IndexModel : ClipPageModel
         Pager = new PagerModel { Page = page, PageSize = ClipService.DefaultPageSize, Total = Result.Matching, Url = Toolbar.UrlWithPage };
 
         Groups = Result.Items
-            .GroupBy(c => Dates.DayKey(sort == "created" ? c.CreatedDate : c.CopiedDate))
-            .Select(g => ((string?)Dates.DayHeading(sort == "created" ? g.First().CreatedDate : g.First().CopiedDate), (IReadOnlyList<ClipListItem>)g.ToList()))
+            .GroupBy(c => UiDates.DayKey(sort == "created" ? c.CreatedDate : c.CopiedDate))
+            .Select(g => ((string?)UiDates.DayHeading(sort == "created" ? g.First().CreatedDate : g.First().CopiedDate), (IReadOnlyList<ClipListItem>)g.ToList()))
             .ToList();
     }
 
@@ -76,7 +76,7 @@ public sealed class IndexModel : ClipPageModel
     {
         var removed = await ClipService.ClearHistoryAsync(Db, Actor, range);
         var when = ClearRanges.Text(range);
-        Flash(removed == 0 ? $"{when}: es gab nichts zu löschen." : removed == 1 ? $"{when}: 1 Eintrag gelöscht." : $"{when}: {Ui.Number(removed)} Einträge gelöscht.");
+        Flash(removed == 0 ? $"{when}: es gab nichts zu löschen." : removed == 1 ? $"{when}: 1 Eintrag gelöscht." : $"{when}: {UiHtml.Number(removed)} Einträge gelöscht.");
         return RedirectToPage();
     }
 }
