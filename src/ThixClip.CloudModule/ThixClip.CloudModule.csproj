@@ -4,7 +4,8 @@
     The adapter of ThixClip's web side to MatCloud (MatDesign docs/PRODUCT-MODULES.md, section 1a, layer 4): ClipModule implements MatCloud's module
     contract (MatCloud.Modules) with ThixClip.Web, and ClipCloudHost answers ThixClip.Web's seam (IClipHost) from MatCloud's host services. It knows
     the contract and the product, nothing else of MatCloud. MatCloud takes it as a package by version (ThixClipModuleVersion) and supplies
-    MatCloud.Modules and MatCloud.Contract itself: both are compiled against, never shipped (PrivateAssets="all").
+    MatCloud.Modules itself: compiled against, never shipped (PrivateAssets="all"). It references no other assembly of MatCloud, not even
+    MatCloud.Contract (MatCloud's CloudModules.Install refuses that): what it needs of the contract comes through ThixClip.Web.
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -30,7 +31,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ThixClip.Web\ThixClip.Web.csproj" />
-    <ProjectReference Include="..\ThixClip.Contract\ThixClip.Contract.csproj" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

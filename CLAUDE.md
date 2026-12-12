@@ -87,8 +87,9 @@ is only its host. Four layers, each rule a test (`tests/ThixClip.Web.Tests/Layer
   nothing of MatCloud but the contract; the business layer and the data never see `HttpContext`.
 - **Adapter** – `src/ThixClip.CloudModule` (package `ThixClip.CloudModule`): `ClipModule : ICloudModule` of MatCloud's module SDK
   (`MatCloud.Modules`, package from GitHub Packages, `MatCloudModulesVersion`) and `ClipCloudHost : IClipHost` (MatCloud's `Actor`
-  becomes a `ClipActor` at the edge). Only the contract, the SDK and the product. It is not in `ThixClip.slnx` until the SDK is published
-  and `Directory.Build.props` names `MatCloudModulesVersion`.
+  becomes a `ClipActor` at the edge). Only the SDK and the product – not even `MatCloud.Contract` (MatCloud's `CloudModules.Install`
+  refuses any other assembly of MatCloud). Tests: `tests/ThixClip.CloudModule.Tests` (translation, facts, services, references).
+  Restoring the SDK locally needs `NUGET_AUTH_TOKEN` with `read:packages`.
 - **Host** – MatCloud takes both packages by `ThixClipModuleVersion` and runs `ClipDb`'s migrations after its own.
 - **Migrations**: `dotnet ef migrations add <Name> --project src/ThixClip.Web --output-dir Data/Migrations`. The first one, `Initial`,
   TAKES OVER the tables MatCloud kept in `public` until module 1.0 (`ALTER … SET SCHEMA clip`, its foreign keys to MatCloud's accounts

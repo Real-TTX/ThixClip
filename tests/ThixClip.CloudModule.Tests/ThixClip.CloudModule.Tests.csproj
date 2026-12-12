@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests of the adapter (ThixClip.CloudModule) against MatCloud's module SDK: only the translation (MatCloud's answers to ThixClip.Web and
+    back), the facts, the services it registers and the rules MatCloud checks at its start (what it references). The product itself is tested in
+    ThixClip.Web.Tests.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="GitHubActionsTestLogger" Version="2.4.1" />
+    <!-- the adapter takes the SDK with PrivateAssets="all" (MatCloud supplies it): the tests play the host and take it themselves -->
+    <PackageReference Include="MatCloud.Modules" Version="$(MatCloudModulesVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ThixClip.CloudModule\ThixClip.CloudModule.csproj" />
+    <ProjectReference Include="..\..\src\ThixClip.Contract\ThixClip.Contract.csproj" />
+  </ItemGroup>
+
+</Project>

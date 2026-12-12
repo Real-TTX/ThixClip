@@ -8,7 +8,7 @@ namespace ThixClip.Web.Tests;
 
 /// <summary>
 /// The rules of the layers (MatDesign docs/PRODUCT-MODULES.md, section 1a), each a test that fails: the product (ThixClip.Web) knows nothing of its
-/// host, only the contract ThixClip shares with it; the adapter (ThixClip.CloudModule) knows the contract, the module SDK and the product, nothing
+/// host, only the contract ThixClip shares with it; the adapter (ThixClip.CloudModule) knows the module SDK and the product, nothing
 /// else of MatCloud; the business layer and the data never see a request; nothing of the host is shipped with the packages.
 /// </summary>
 public sealed partial class LayerTests
@@ -47,18 +47,18 @@ public sealed partial class LayerTests
     }
 
     [Fact]
-    public void TheAdapterReferencesOnlyTheContractTheSdkAndTheProduct()
+    public void TheAdapterReferencesOnlyTheSdkAndTheProduct()
     {
         var project = XDocument.Load(Path.Combine(Repository.Root, "src", "ThixClip.CloudModule", "ThixClip.CloudModule.csproj"));
         var projects = project.Descendants("ProjectReference").Select(r => Path.GetFileNameWithoutExtension(((string)r.Attribute("Include")!).Replace('\\', '/'))).Order().ToList();
         var packages = project.Descendants("PackageReference").Select(r => (string)r.Attribute("Include")!).ToList();
-        Assert.Equal(["ThixClip.Contract", "ThixClip.Web"], projects);
+        Assert.Equal(["ThixClip.Web"], projects);
         Assert.Equal(["MatCloud.Modules"], packages);
 
         var offending = Sources("src/ThixClip.CloudModule")
             .SelectMany(file => File.ReadLines(file).Where(line => line.TrimStart().StartsWith("using MatCloud.", StringComparison.Ordinal) && !AdapterNamespace().IsMatch(line)))
             .ToList();
-        Assert.True(offending.Count == 0, "the adapter uses more of MatCloud than the contract and the SDK:\n" + string.Join('\n', offending));
+        Assert.True(offending.Count == 0, "the adapter uses more of MatCloud than the SDK:\n" + string.Join('\n', offending));
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed partial class LayerTests
     [GeneratedRegex(@"\bMatCloud\.(Core|Modules|Apps|Tests)\b|@addTagHelper \*, MatCloud|<mc-")]
     private static partial Regex HostNamespace();
 
-    [GeneratedRegex(@"using MatCloud\.(Modules|Contract)(\.[A-Za-z]+)?;")]
+    [GeneratedRegex(@"using MatCloud\.Modules(\.[A-Za-z]+)?;")]
     private static partial Regex AdapterNamespace();
 
     private static IEnumerable<string> Sources(string folder)

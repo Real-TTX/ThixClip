@@ -18,11 +18,15 @@ public sealed class EditModel : ClipPageModel
     [BindProperty(SupportsGet = true)]
     public long? Id { get; set; }
 
+    // The form fields are oblivious to nullability: a missing Text (an image clip has none) is no error of model binding, whatever a host
+    // configures (ASP.NET Core would make a non-nullable string implicitly required). What is required is the business layer's decision.
+#nullable disable annotations
     [BindProperty]
     public string Kind { get; set; } = "Text";
 
     [BindProperty]
     public string Text { get; set; } = string.Empty;
+#nullable restore annotations
 
     [BindProperty]
     public IFormFile? Image { get; set; }

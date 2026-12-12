@@ -4,9 +4,11 @@
     <Project Path="src/ThixClip.Core/ThixClip.Core.csproj" />
     <Project Path="src/ThixClip/ThixClip.csproj" />
     <Project Path="src/ThixClip.Web/ThixClip.Web.csproj" />
+    <Project Path="src/ThixClip.CloudModule/ThixClip.CloudModule.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ThixClip.Tests/ThixClip.Tests.csproj" />
     <Project Path="tests/ThixClip.Web.Tests/ThixClip.Web.Tests.csproj" />
+    <Project Path="tests/ThixClip.CloudModule.Tests/ThixClip.CloudModule.Tests.csproj" />
   </Folder>
 </Solution>

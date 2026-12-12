@@ -120,6 +120,14 @@ public sealed partial class ApiTests
         var clipUrl = created.Headers.Location!.OriginalString;
         Assert.StartsWith("/Clip/Edit?id=", clipUrl);
 
+        // a picture without a file: only the business layer's message, no "required" of model binding for the text an image has not
+        // (this host does not switch the implicit required off, as MatCloud does)
+        var noImage = await PostAsync(browser, form, page, "/Clip/Edit", new() { ["Kind"] = "Image" });
+        var refusal = await noImage.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, noImage.StatusCode);
+        Assert.Contains("Bitte ein Bild ausw", refusal);
+        Assert.Single(Regex.Matches(refusal, "<li>"));
+
         var clip = await browser.GetStringAsync(clipUrl);
         Assert.Contains("Link öffnen", clip);
         Assert.Contains($"data-confirm=\"{WebUtility.HtmlEncode("Diesen Eintrag löschen? Er verschwindet auch auf allen Geräten.")}\"", clip);

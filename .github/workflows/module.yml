@@ -15,6 +15,7 @@ on:
       - 'src/ThixClip.CloudModule/**'
       - 'src/ThixClip.Contract/**'
       - 'tests/ThixClip.Web.Tests/**'
+      - 'tests/ThixClip.CloudModule.Tests/**'
       - 'Directory.Build.props'
       - 'global.json'
       - 'nuget.config'
@@ -26,6 +27,7 @@ on:
       - 'src/ThixClip.CloudModule/**'
       - 'src/ThixClip.Contract/**'
       - 'tests/ThixClip.Web.Tests/**'
+      - 'tests/ThixClip.CloudModule.Tests/**'
       - 'Directory.Build.props'
       - 'global.json'
       - 'nuget.config'
@@ -96,6 +98,10 @@ jobs:
         run: dotnet pack src/ThixClip.Web/ThixClip.Web.csproj -c Release -o out
 
       # The adapter needs MatCloud's module SDK from GitHub Packages: built (and the module published) once Directory.Build.props names its version.
+      - name: Test the adapter
+        if: steps.ver.outputs.sdk != ''
+        run: dotnet test tests/ThixClip.CloudModule.Tests -c Release --logger GitHubActions
+
       - name: Build and pack the adapter
         if: steps.ver.outputs.sdk != ''
         run: dotnet pack src/ThixClip.CloudModule/ThixClip.CloudModule.csproj -c Release -o out
