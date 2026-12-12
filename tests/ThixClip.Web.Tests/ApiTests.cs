@@ -110,6 +110,8 @@ public sealed partial class ApiTests
         Assert.Contains("_content/ThixClip.Web/js/clip-live.js", empty);
         Assert.Contains("aria-label=\"Neuer Eintrag\"", empty);
         Assert.Contains("<h1>Verlauf</h1>", empty);
+        Assert.Contains("data-nav-panel=\"clip\"", empty);
+        Assert.Contains("href=\"/Clip?flag=pinned\"", empty);
 
         // a new text in the browser: the form with its antiforgery token, then the clip's own page
         var form = await browser.GetAsync("/Clip/Edit");
@@ -126,7 +128,7 @@ public sealed partial class ApiTests
         var refusal = await noImage.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.OK, noImage.StatusCode);
         Assert.Contains("Bitte ein Bild ausw", refusal);
-        Assert.Single(Regex.Matches(refusal, "<li>"));
+        Assert.Single(Regex.Matches(Regex.Match(refusal, "data-validation-summary.*?</ul>", RegexOptions.Singleline).Value, "<li>"));
 
         var clip = await browser.GetStringAsync(clipUrl);
         Assert.Contains("Link öffnen", clip);

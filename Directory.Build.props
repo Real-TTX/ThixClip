@@ -31,7 +31,7 @@
     MatCloud takes a version on purpose (ThixClipModuleVersion in its Directory.Build.props).
   -->
   <PropertyGroup>
-    <ThixClipModuleVersion>1.0.0</ThixClipModuleVersion>
+    <ThixClipModuleVersion>1.0.1</ThixClipModuleVersion>
     <!-- The module SDK of MatCloud the adapter is built against (MatCloud tag MatCloud.Modules/v<version>, GitHub Packages, nuget.config). -->
     <MatCloudModulesVersion>1.0.0</MatCloudModulesVersion>
   </PropertyGroup>

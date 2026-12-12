@@ -1,7 +1,11 @@
+@using MatCloud.Contract
+@using ThixClip.Web.Presentation
 @model bool
 @*
     The menu of the clipboard (the module ThixClip): the main action first (a new clip), then the history and its views (pictures, links, favourites, pinned),
-    then the settings of the clips. Model: whether it is the menu shown.
+    then the settings of the clips. Model: whether it is the menu shown. The host's layout renders it from any page, so it lives in Pages/Shared
+    with its own usings; every other file of ThixClip's pages is in Pages/Clip (its _ViewStart and _ViewImports too: Pages/_ViewStart.cshtml is the
+    host's and every module's path, and only one of them wins).
 *@
 @{
     var path = Context.Request.Path.Value ?? "/";

@@ -1,11 +1,13 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @*
     The layout of the test host: what a host's layout does for ThixClip's pages, the least of it (IClipHost.Layout): the title, the sub line, the
-    message after a redirect, the sections TopActions and Scripts.
+    message after a redirect, the sections TopActions and Scripts, and the menu of the module by its name (ICloudModule.MenuPartial).
 *@
 <!DOCTYPE html>
 <html lang="de">
 <head><title>@ViewData["Title"]</title></head>
 <body>
+    <nav data-test-menu><partial name="_ClipMenu" model="true" /></nav>
     <header data-test-top>@RenderSection("TopActions", required: false)</header>
     <main>
         <h1>@ViewData["Title"]</h1>

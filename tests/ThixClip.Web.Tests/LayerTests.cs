@@ -84,6 +84,19 @@ public sealed partial class LayerTests
         Assert.Equal("clip", db.Model.GetDefaultSchema());
     }
 
+    [Fact]
+    public void ThePagesLiveUnderClipAndOnlyTheMenuIsShared()
+    {
+        // a host serves many libraries: Pages/_ViewStart.cshtml or Pages/_ViewImports.cshtml, a page or a partial at a path another library has,
+        // would collide (MatCloud's ModuleRuleTests). Everything of ThixClip is in Pages/Clip; the menu the host's layout renders by its name is shared.
+        var pages = Path.Combine(Repository.Root, "src", "ThixClip.Web", "Pages");
+        var files = Directory.EnumerateFiles(pages, "*.cshtml", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(pages, f).Replace('\\', '/'))
+            .Where(f => !f.StartsWith("Clip/", StringComparison.Ordinal))
+            .ToList();
+        Assert.Equal(["Shared/" + ClipWeb.MenuPartial + ".cshtml"], files);
+    }
+
     /// <summary>A using, a type or a page directive of the host: MatCloud.Core, MatCloud.Modules, MatCloud.Apps …, or the host's tag helpers.</summary>
     [GeneratedRegex(@"\bMatCloud\.(Core|Modules|Apps|Tests)\b|@addTagHelper \*, MatCloud|<mc-")]
     private static partial Regex HostNamespace();

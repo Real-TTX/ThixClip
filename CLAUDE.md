@@ -81,7 +81,9 @@ is only its host. Four layers, each rule a test (`tests/ThixClip.Web.Tests/Layer
   in-memory signals of the long poll), `ImageTools` (SkiaSharp)), `Api/` (the device routes `/api/v1/clip/...` on a group the host
   guards, `/live/clip/...` behind the host's browser sign-in; JSON always `CloudContract.Json`, read by the library itself), `Pages/`
   (`/Clip`, `/Clip/Edit`, `/Clip/Settings`, the menu partial `_ClipMenu`, own partials `_Clip*` and tag helpers `<clip-field>`,
-  `<clip-buttons>` that draw MatUi markup), `wwwroot/` (`clip.css`, `clip-live.js`, `clip-image.js` under `_content/ThixClip.Web/`).
+  `<clip-buttons>` that draw MatUi markup; every Razor file in `Pages/Clip` – its `_ViewStart`/`_ViewImports` too, `Pages/_ViewStart.cshtml` is every
+  library's path – except `Pages/Shared/_ClipMenu`, which the host's layout renders by name), `wwwroot/` (`clip.css`, `clip-live.js`, `clip-image.js`
+  under `_content/ThixClip.Web/`).
   The seam is `Hosting/IClipHost` (who acts: `Person(http)`, `Device(http)`; the host's `Layout`); `Hosting/ClipWeb` gives a host the
   facts (app id, home, icon, menu, body limit), `AddClipWeb<THost>(connection)` and `MapClipEndpoints(deviceGroup, routes)`. It knows
   nothing of MatCloud but the contract; the business layer and the data never see `HttpContext`.

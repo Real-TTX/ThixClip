@@ -1,5 +1,5 @@
 /* ThixClip in the browser: the few looks of its pages that the toolkit (MatUi) does not have. Loaded by every page of ThixClip
-   (Pages/Shared/_ClipStyles.cshtml), only MatUi's tokens (--mat-*) inside, so it follows light, dark and the host's look. */
+   (Pages/Clip/_ClipStyles.cshtml), only MatUi's tokens (--mat-*) inside, so it follows light, dark and the host's look. */
 
 /* ---- The history ------------------------------------------------------------------------------------------------------ */
 /* the part of the list that the live script replaces: its children are items of the list, as if the wrapper were not there */
