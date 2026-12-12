@@ -50,7 +50,7 @@ public sealed partial class LayerTests
     public void TheAdapterReferencesOnlyTheContractTheSdkAndTheProduct()
     {
         var project = XDocument.Load(Path.Combine(Repository.Root, "src", "ThixClip.CloudModule", "ThixClip.CloudModule.csproj"));
-        var projects = project.Descendants("ProjectReference").Select(r => Path.GetFileNameWithoutExtension((string)r.Attribute("Include")!)).Order().ToList();
+        var projects = project.Descendants("ProjectReference").Select(r => Path.GetFileNameWithoutExtension(((string)r.Attribute("Include")!).Replace('\\', '/'))).Order().ToList();
         var packages = project.Descendants("PackageReference").Select(r => (string)r.Attribute("Include")!).ToList();
         Assert.Equal(["ThixClip.Contract", "ThixClip.Web"], projects);
         Assert.Equal(["MatCloud.Modules"], packages);
