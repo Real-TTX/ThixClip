@@ -25,7 +25,7 @@ internal sealed class TestData : IDisposable
         ClipboardMonitor.ResetForTests();
         RecordingService.ResetForTests();
         TokenStore.UseMemoryForTests(true);
-        CloudHandoff.Folder = Path.Combine(Folder, "handoff"); // never the sign-in a real ThixLauncher left
+        CloudHandoff.Folder = Path.Combine(Folder, "handoff"); // never the sign-in a real MatLauncher left
         AccessPolicy.UsePolicyReaderForTests(_ => false);
         Clipboard = new FakeClipboard();
         NativeClipboard.UseForTests(Clipboard);

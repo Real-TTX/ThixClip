@@ -83,7 +83,7 @@ starten (rund 38 MB). Installiert pro Benutzer nach `%LocalAppData%\Programs\Thi
 Startmenü, „Installierte Apps“, optional Autostart, Desktop-Verknüpfung und automatischen Updates (vorausgewählt).
 Deinstallieren über „Installierte Apps“.
 
-**Ohne Fenster** (ThixLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
+**Ohne Fenster** (MatLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
 was angeboten wird, steht in `src/ThixClip.Core/installer.json` und im Update-Manifest unter `installer`):
 
 ```
