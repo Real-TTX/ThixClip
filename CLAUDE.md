@@ -42,7 +42,7 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 - Run the desktop app with sample data: `THIXCLIP_DATA_DIR=<folder>` (own instance, never meets the installed one).
   Windows screenshots of the real window need a real screen; a disconnected RDP session has a 640x480 display and
   rejects `SendInput` – use the headless UI tests there.
-- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (installed Edge, headless) into
+- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (Playwright's headless shell) into
   `branding/png` and `src/ThixClip/Assets`. The line icons of the app are MatDesktop's
   (every symbol of MatDesign's sprite, `<mat:MatIcon Icon="copy"/>`); an icon the sprite lacks is added to MatDesign first.
 - **MatDesktop** (`src/ThixClip/MatDesktop/`, compiled into the app) is a COPY from MatDesign: never edit it here. Change it in
