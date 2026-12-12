@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    The web side of ThixClip: the clipboard history of an account in the browser and the sync API of the ThixClip devices. One library,
+    hosted by whoever hosts it (today MatCloud, through ThixClip.CloudModule): its data (ClipDb, its own DbContext in the schema "clip"
+    with its own migration history), its business layer, its device API (/api/v1/clip, the contract's ClipContract), what its pages fetch
+    (/live/clip) and its pages (/Clip). It knows nothing of its host (MatDesign docs/PRODUCT-MODULES.md, section 1a, layer 3): who acts and
+    the guard of the device routes come through IClipHost and the route groups the host gives. Images are decoded and made into PNG and
+    thumbnails with SkiaSharp.
+
+    The contract (ThixClip.Contract, assembly MatCloud.Contract) is compiled against and not shipped: the host supplies it.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ThixClip.Web</RootNamespace>
+    <AssemblyName>ThixClip.Web</AssemblyName>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <IsPackable>true</IsPackable>
+    <PackageId>ThixClip.Web</PackageId>
+    <Version>$(ThixClipModuleVersion)</Version>
+    <AssemblyVersion>$(ThixClipModuleVersion).0</AssemblyVersion>
+    <FileVersion>$(ThixClipModuleVersion).0</FileVersion>
+    <InformationalVersion>$(ThixClipModuleVersion)</InformationalVersion>
+    <Description>The web side of ThixClip (pages, business layer, data, device API) as a Razor class library.</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/ThixClip</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <!-- The same SkiaSharp line as the desktop app. The Linux native library without dependencies runs in a slim ASP.NET image. -->
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="2.88.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThixClip.Contract\ThixClip.Contract.csproj" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Routing" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThixClip.Web.Tests" />
+  </ItemGroup>
+
+</Project>

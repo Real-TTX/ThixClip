@@ -1,0 +1,18 @@
+@*
+    The layout of the test host: what a host's layout does for ThixClip's pages, the least of it (IClipHost.Layout): the title, the sub line, the
+    message after a redirect, the sections TopActions and Scripts.
+*@
+<!DOCTYPE html>
+<html lang="de">
+<head><title>@ViewData["Title"]</title></head>
+<body>
+    <header data-test-top>@RenderSection("TopActions", required: false)</header>
+    <main>
+        <h1>@ViewData["Title"]</h1>
+        <p data-test-sub>@ViewData["PageSub"]</p>
+        <p data-test-flash>@TempData["Flash"]</p>
+        @RenderBody()
+    </main>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

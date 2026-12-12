@@ -140,9 +140,12 @@ dotnet test tests/ThixClip.Tests
   im Browser) und die Oberfläche headless gerendert (Tastatur-Abläufe; mit `THIXCLIP_SCREENSHOTS=<ordner>` auch Screenshots
   aller Seiten hell/dunkel). Mit `THIXCLIP_CLOUD_URL`, `THIXCLIP_CLOUD_USER`, `THIXCLIP_CLOUD_PASSWORD` läuft zusätzlich der
   Ende-zu-Ende-Test zweier Geräte gegen eine echte MatCloud (z. B. den lokalen Stack, ein Konto mit Passwort).
-- Die Cloud ist **MatCloud** im Nachbar-Repository `../MatCloud` (ThixClips Serverseite ist dort das Modul `MatCloud.Apps.Clip`).
-  Ihr Vertrag (Routen, DTOs, `MatCloudClient`) liegt als **Kopie** in `src/ThixClip.Core/MatCloud/`: nie hier ändern, sondern in
-  MatCloud und neu kopieren mit `node ../MatCloud/tools/contract-copy.js src/ThixClip.Core`; ein Test prüft die Kopie
+- Die Cloud ist **MatCloud** im Nachbar-Repository `../MatCloud`. ThixClips Web-Seite (Verlauf im Browser, Sync-API der Geräte,
+  Tabellen im Schema `clip`) liegt **hier** in `src/ThixClip.Web`, als MatCloud-Modul angeschlossen durch den Adapter
+  `src/ThixClip.CloudModule`; MatCloud nimmt beide als Paket nach Version (MatDesign `docs/PRODUCT-MODULES.md`).
+  `dotnet test tests/ThixClip.Web.Tests` mit `THIXCLIP_TEST_DB=<PostgreSQL-Verbindung mit CREATE DATABASE>` prüft sie.
+  Ihr Vertrag (Routen, DTOs, `MatCloudClient`) liegt als **Kopie** in `src/ThixClip.Contract/MatCloud/`: nie hier ändern, sondern in
+  MatCloud und neu kopieren mit `node ../MatCloud/tools/contract-copy.js src/ThixClip.Contract`; ein Test prüft die Kopie
   gegen `matcloud.version`.
 - `ThixClip.exe --self-test <bericht.txt>` prüft das veröffentlichte (getrimmte) Programm selbst – JSON, SQLite, Skia, OCR,
   Verknüpfungen, alle Fenster – in einem eigenen Temp-Ordner; die CI führt das bei jedem Windows-Build aus.

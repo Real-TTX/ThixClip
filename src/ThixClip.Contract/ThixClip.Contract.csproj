@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The contract of MatCloud as ThixClip has it: MatCloud/ is a COPY of MatCloud's src/MatCloud.Contract (routes, DTOs, limits, JSON options,
+    MatCloudClient), never edited here, copied again with node ../MatCloud/tools/contract-copy.js src/ThixClip.Contract (see CLAUDE.md).
+
+    One copy, one assembly, for the desktop app and the web side alike. The assembly is named like MatCloud's own (MatCloud.Contract) on
+    purpose: ThixClip.Web compiles against it with PrivateAssets="all", and inside MatCloud the host's MatCloud.Contract.dll supplies the
+    same types at run time (the contract only grows, MatCloudContractVersion in matcloud.version). AssemblyVersion 0.0.0.0, so that any
+    version of MatCloud's assembly satisfies the reference.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MatCloud.Contract</RootNamespace>
+    <AssemblyName>MatCloud.Contract</AssemblyName>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="MatCloud\matcloud.version" />
+  </ItemGroup>
+
+</Project>

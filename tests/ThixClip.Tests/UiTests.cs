@@ -643,10 +643,10 @@ public sealed class UiTests
     [Fact]
     public void The_copy_of_the_MatCloud_contract_is_unchanged()
     {
-        // The contract of MatCloud is copied from there (node ../MatCloud/tools/contract-copy.js src/ThixClip.Core) and never edited here:
+        // The contract of MatCloud is copied from there (node ../MatCloud/tools/contract-copy.js src/ThixClip.Contract) and never edited here:
         // every file matches the hash its manifest names (SHA-256 of the text with LF line ends, the header line included), and the folder
         // has no file the manifest does not name.
-        var folder = Path.Combine(Repository.Root, "src", "ThixClip.Core", "MatCloud");
+        var folder = Path.Combine(Repository.Root, "src", "ThixClip.Contract", "MatCloud");
         var lines = File.ReadAllLines(Path.Combine(folder, "matcloud.version"));
         Assert.StartsWith("MatCloud.Contract ", lines[0]);
         var listed = new List<string>();

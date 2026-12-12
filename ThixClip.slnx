@@ -1,9 +1,12 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ThixClip.Contract/ThixClip.Contract.csproj" />
     <Project Path="src/ThixClip.Core/ThixClip.Core.csproj" />
     <Project Path="src/ThixClip/ThixClip.csproj" />
+    <Project Path="src/ThixClip.Web/ThixClip.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ThixClip.Tests/ThixClip.Tests.csproj" />
+    <Project Path="tests/ThixClip.Web.Tests/ThixClip.Web.Tests.csproj" />
   </Folder>
 </Solution>

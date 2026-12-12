@@ -1,0 +1,119 @@
+name: module
+
+# ThixClip's web side as MatCloud's module (MatDesign docs/PRODUCT-MODULES.md): ThixClip.Web (pages, business layer, data in the schema "clip", the
+# device API) and the adapter ThixClip.CloudModule (on MatCloud's module SDK MatCloud.Modules). Every run tests ThixClip.Web against a throwaway
+# PostgreSQL (the service below) with the rules of the layers, and packs it. The adapter is built once Directory.Build.props names the SDK it is built
+# against (MatCloudModulesVersion); then a push to dev or main publishes both packages with one version (ThixClipModuleVersion) to GitHub Packages, if
+# that version is not published yet, and tags the commit ThixClip.Module/v<version>. A change of the module without a new ThixClipModuleVersion fails the
+# run: a published version never changes. MatCloud takes a version on purpose (its ThixClipModuleVersion).
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'src/ThixClip.Web/**'
+      - 'src/ThixClip.CloudModule/**'
+      - 'src/ThixClip.Contract/**'
+      - 'tests/ThixClip.Web.Tests/**'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - 'nuget.config'
+      - '.github/workflows/module.yml'
+  pull_request:
+    branches: [main, dev]
+    paths:
+      - 'src/ThixClip.Web/**'
+      - 'src/ThixClip.CloudModule/**'
+      - 'src/ThixClip.Contract/**'
+      - 'tests/ThixClip.Web.Tests/**'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - 'nuget.config'
+      - '.github/workflows/module.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the tag of a published version
+  packages: write   # GitHub Packages (and reading MatCloud.Modules)
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  module:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: thixclip-ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # The business layer, the migrations (a new database and the take-over of MatCloud's tables), the device API and the pages in a test host,
+      # the rules of the layers.
+      - name: Test ThixClip.Web
+        run: dotnet test tests/ThixClip.Web.Tests -c Release --logger GitHubActions
+        env:
+          THIXCLIP_TEST_DB: Host=localhost;Port=5432;Username=postgres;Password=thixclip-ci
+
+      - name: Versions
+        id: ver
+        shell: bash
+        run: |
+          v=$(dotnet msbuild src/ThixClip.Web/ThixClip.Web.csproj -getProperty:Version | tr -d '[:space:]')
+          sdk=$(dotnet msbuild src/ThixClip.CloudModule/ThixClip.CloudModule.csproj -getProperty:MatCloudModulesVersion | tr -d '[:space:]')
+          tag="ThixClip.Module/v$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "sdk=$sdk" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            if git diff --quiet "$tag" HEAD -- src/ThixClip.Web src/ThixClip.CloudModule src/ThixClip.Contract; then
+              echo "published=yes" >> "$GITHUB_OUTPUT"
+              echo "ThixClip.Module $v is published and unchanged."
+            else
+              echo "::error::The module changed since $tag: raise ThixClipModuleVersion in Directory.Build.props (a published version never changes)."
+              exit 1
+            fi
+          else
+            echo "published=no" >> "$GITHUB_OUTPUT"
+          fi
+          printf '### ThixClip.Module\n\n- version: `%s`\n- MatCloud.Modules: `%s`\n' "$v" "${sdk:-not yet}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pack ThixClip.Web
+        run: dotnet pack src/ThixClip.Web/ThixClip.Web.csproj -c Release -o out
+
+      # The adapter needs MatCloud's module SDK from GitHub Packages: built (and the module published) once Directory.Build.props names its version.
+      - name: Build and pack the adapter
+        if: steps.ver.outputs.sdk != ''
+        run: dotnet pack src/ThixClip.CloudModule/ThixClip.CloudModule.csproj -c Release -o out
+
+      - name: Publish to GitHub Packages and tag
+        if: github.event_name != 'pull_request' && steps.ver.outputs.sdk != '' && steps.ver.outputs.published == 'no'
+        shell: bash
+        run: |
+          for package in ThixClip.Web ThixClip.CloudModule; do
+            dotnet nuget push "out/$package.${{ steps.ver.outputs.version }}.nupkg" \
+              --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+              --api-key "${{ secrets.GITHUB_TOKEN }}" --skip-duplicate
+          done
+          git tag "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA"
+          git push origin "refs/tags/${{ steps.ver.outputs.tag }}"
+          printf -- '- published, tag `%s` (%s)\n' "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ThixClip.Module
+          path: out/*.nupkg

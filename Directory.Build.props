@@ -26,6 +26,15 @@
   </PropertyGroup>
 
   <!--
+    The web side of ThixClip as MatCloud's module (MatDesign docs/PRODUCT-MODULES.md): ThixClip.Web and ThixClip.CloudModule are packed and
+    published together with this one version (workflow module.yml, tag ThixClip.Module/v<version>). Raise it for every release of the module;
+    MatCloud takes a version on purpose (ThixClipModuleVersion in its Directory.Build.props).
+  -->
+  <PropertyGroup>
+    <ThixClipModuleVersion>1.0.0</ThixClipModuleVersion>
+  </PropertyGroup>
+
+  <!--
     Versioning (single source of truth: Major/Minor below). CI sets Channel / BuildNumber / BuildDate:
       release : <major>.<minor>.<build>-<date>   e.g. 0.1.42-20261114   (branch main)
       nightly : nightly-<build>-<date>          e.g. nightly-43-20261114 (branch dev)

@@ -1,0 +1,6 @@
+@using ThixClip.Web.Hosting
+@inject IClipHost Host
+@{
+    // the host's layout around every page of ThixClip (the ViewData keys it reads: Title, PageSub, Crumbs, Width; the sections TopActions, Scripts)
+    Layout = Host.Layout;
+}

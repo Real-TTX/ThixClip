@@ -4,8 +4,8 @@
     Models, business layer (static classes), infrastructure and the native parts of the desktop app (clipboard, global
     hotkey, paste, OCR) for Windows and macOS. No UI. Windows-only code is guarded by OperatingSystem.IsWindows() or
     [SupportedOSPlatform("windows")]; the Windows OCR engine needs the Windows target framework ("#if WINDOWS").
-    MatCloud/ is a COPY of the contract of MatCloud (routes, DTOs, MatCloudClient): never edited here, copied again with
-    node ../MatCloud/tools/contract-copy.js src/ThixClip.Core (see CLAUDE.md).
+    The contract of MatCloud (routes, DTOs, MatCloudClient) is the project ThixClip.Contract: a COPY, never edited here
+    (see CLAUDE.md).
   -->
   <PropertyGroup>
     <TargetFramework>$(DesktopTargetFramework)</TargetFramework>
@@ -22,6 +22,10 @@
   <ItemGroup>
     <!-- What the setup offers (SETUP-08): read by InstallerOptions, published in the update manifest by CI -->
     <EmbeddedResource Include="installer.json" LogicalName="installer.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThixClip.Contract\ThixClip.Contract.csproj" />
   </ItemGroup>
 
   <ItemGroup>

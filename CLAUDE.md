@@ -5,8 +5,10 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 ## What ThixClip is
 
 A clipboard history for **Windows and macOS** (desktop app, tray / menu bar). **MatCloud** (the cloud of all Thix apps, the sibling
-repository `../MatCloud`, Docker, port **4950**; ThixClip's server side is its module `MatCloud.Apps.Clip`) keeps the history the
-same on every device and in the browser. This repository has no server any more. The desktop app records text, links
+repository `../MatCloud`, Docker, port **4950**) keeps the history the same on every device and in the browser. ThixClip's web
+side – the history in the browser, the sync API of the devices, its tables – lives HERE (`src/ThixClip.Web`) and is MatCloud's
+module through the adapter `src/ThixClip.CloudModule`; MatCloud takes both as packages by version and holds no code of ThixClip
+(MatDesign `docs/PRODUCT-MODULES.md`; see "The web side" below). The desktop app records text, links
 and images (with OCR), opens with a global shortcut (default `Ctrl+Shift+V` on Windows, `Ctrl+Option+V` on macOS, it takes
 precedence over other apps) and pastes the chosen entry into the app that was in front. **It must open instantly and be
 fully usable with the keyboard** (owner's requirement): the main window is built once and only shown/hidden, search
@@ -15,7 +17,7 @@ window is `docs/mockups/hauptfenster.png`.
 
 Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of the sister project MatDesign:
 Fluent in the colours of the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite), SkiaSharp.
-The cloud speaks the copied contract of MatCloud (`src/ThixClip.Core/MatCloud/`). The desktop app follows MatDesign's
+The cloud speaks the copied contract of MatCloud (`src/ThixClip.Contract/MatCloud/`). The desktop app follows MatDesign's
 rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 
 ## Build / run / test
@@ -32,9 +34,9 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
   stack, an account with a password).
 - **The cloud is MatCloud** (`../MatCloud`, its own tests and docs). Run it locally – always rebuilt and redeployed –
   with `../MatCloud/scripts/redeploy.ps1` (http://localhost:4950).
-- **The MatCloud contract** (`src/ThixClip.Core/MatCloud/`: `CloudContract`, `CloudApps`, the sign-in DTOs, `MatCloudClient`,
+- **The MatCloud contract** (`src/ThixClip.Contract/MatCloud/`: `CloudContract`, `CloudApps`, the sign-in DTOs, `MatCloudClient`,
   `Clip/ClipContract`, `Clip/ClearRange`; namespaces `MatCloud.Contract` and `MatCloud.Contract.Clip`) is a COPY: never edit it
-  here. Change it in MatCloud (`src/MatCloud.Contract`) and copy it again with `node ../MatCloud/tools/contract-copy.js src/ThixClip.Core`;
+  here. Change it in MatCloud (`src/MatCloud.Contract`) and copy it again with `node ../MatCloud/tools/contract-copy.js src/ThixClip.Contract`;
   the copy writes `matcloud.version` (version, SHA-256 of every file) and `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged`
   holds the files to it. What the contract lacks is worked around here and raised in MatCloud, not patched into the copy.
 - Run the desktop app with sample data: `THIXCLIP_DATA_DIR=<folder>` (own instance, never meets the installed one).
@@ -64,11 +66,47 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
   README or MatDesign come from here only: the screenshots of the UI tests show the real computer name and today's date.
 - `scripts/package-macos.sh` builds `ThixClip.app` (Info.plist with `LSUIElement`, icns, ad-hoc signature), the update zip and the dmg.
 
+## The web side (MatCloud's module)
+
+MatDesign `docs/PRODUCT-MODULES.md` (sections 1a and 7): a product without a Mat web app keeps its web side in its own repository; MatCloud
+is only its host. Four layers, each rule a test (`tests/ThixClip.Web.Tests/LayerTests`):
+
+- **Contract** – `src/ThixClip.Contract` (the copy above, assembly `MatCloud.Contract`): the one copy for the desktop app and the web side.
+  ThixClip.Web and the adapter compile against it with `PrivateAssets="all"`; inside MatCloud the host's own `MatCloud.Contract.dll`
+  supplies the same types (AssemblyVersion 0.0.0.0 here, so any host version satisfies it; the contract only grows).
+- **Product** – `src/ThixClip.Web` (Razor class library, package `ThixClip.Web`): `Data/` (`ClipDb`, its own DbContext: tables
+  `ClipEntry`, `ClipImage`, `ClipAccount`, sequence `ClipRevision` in the schema **`clip`**, history `clip."__EFMigrationsHistory"`;
+  `UserId` is the host's account id, no foreign key), `Business/` (static classes taking `ClipDb` and `ClipActor`: `ClipService`,
+  `ClipSyncService`, `ClipSettingsService`, `ClipData` (usage, erasure, housekeeping), `Revisions` (advisory lock per account, sequence,
+  in-memory signals of the long poll), `ImageTools` (SkiaSharp)), `Api/` (the device routes `/api/v1/clip/...` on a group the host
+  guards, `/live/clip/...` behind the host's browser sign-in; JSON always `CloudContract.Json`, read by the library itself), `Pages/`
+  (`/Clip`, `/Clip/Edit`, `/Clip/Settings`, the menu partial `_ClipMenu`, own partials `_Clip*` and tag helpers `<clip-field>`,
+  `<clip-buttons>` that draw MatUi markup), `wwwroot/` (`clip.css`, `clip-live.js`, `clip-image.js` under `_content/ThixClip.Web/`).
+  The seam is `Hosting/IClipHost` (who acts: `Person(http)`, `Device(http)`; the host's `Layout`); `Hosting/ClipWeb` gives a host the
+  facts (app id, home, icon, menu, body limit), `AddClipWeb<THost>(connection)` and `MapClipEndpoints(deviceGroup, routes)`. It knows
+  nothing of MatCloud but the contract; the business layer and the data never see `HttpContext`.
+- **Adapter** – `src/ThixClip.CloudModule` (package `ThixClip.CloudModule`): `ClipModule : ICloudModule` of MatCloud's module SDK
+  (`MatCloud.Modules`, package from GitHub Packages, `MatCloudModulesVersion`) and `ClipCloudHost : IClipHost` (MatCloud's `Actor`
+  becomes a `ClipActor` at the edge). Only the contract, the SDK and the product. It is not in `ThixClip.slnx` until the SDK is published
+  and `Directory.Build.props` names `MatCloudModulesVersion`.
+- **Host** – MatCloud takes both packages by `ThixClipModuleVersion` and runs `ClipDb`'s migrations after its own.
+- **Migrations**: `dotnet ef migrations add <Name> --project src/ThixClip.Web --output-dir Data/Migrations`. The first one, `Initial`,
+  TAKES OVER the tables MatCloud kept in `public` until module 1.0 (`ALTER … SET SCHEMA clip`, its foreign keys to MatCloud's accounts
+  dropped; no row copied) and creates them otherwise; `MigrationTests` holds both ways to what EF Core creates.
+- **Tests**: `dotnet test tests/ThixClip.Web.Tests` with `THIXCLIP_TEST_DB=<PostgreSQL connection that may CREATE DATABASE>` (never Docker
+  Desktop on pc-terminal: a throwaway container on ve-docker-2); without it the database tests are skipped. The test host
+  (`TestHost`) plays a host: a device guard, a browser sign-in, `_TestLayout`.
+- **Release**: `.github/workflows/module.yml` tests, packs and – once the adapter builds – publishes both packages with
+  `ThixClipModuleVersion` and tags `ThixClip.Module/v<version>`; a change without a new version fails it.
+
 ## Map
 
 ```
+src/ThixClip.Web          the web side (MatCloud's module), see "The web side"
+src/ThixClip.CloudModule  the adapter to MatCloud.Modules, see "The web side"
+src/ThixClip.Contract     the copy of MatCloud's contract (assembly MatCloud.Contract), for the desktop app and the web side
 src/ThixClip.Core     (no UI) models, business layer (static classes), infrastructure, native code
-  MatCloud/           COPY of MatCloud's contract (never edited here, see Build / run / test): CloudContract (sign-in routes, protocol
+  (ThixClip.Contract) MatCloud/: COPY of MatCloud's contract (never edited here, see Build / run / test): CloudContract (sign-in routes, protocol
                       header X-MatCloud-Protocol, JSON options), CloudApps ("clip"), DeviceLogin/DeviceLink* DTOs, AccountInfo, ApiError,
                       WaitResult, MatCloudClient + CloudException, CloudHandoff (the sign-in ThixLauncher leaves for ThixClip), Sync.cs (the general sync, unused by ThixClip),
                       Clip/ClipContract (routes /api/v1/clip/...: Settings, Changes, Wait, Push, Image, Thumbnail; ClipDto, ClipChangeSet,
@@ -141,6 +179,7 @@ src/ThixClip          (Avalonia app)
                       Ctrl/Cmd+Shift+Delete or the button below the list), PauseDialog (how long), ViewerDialog ("Öffnen" inside ThixClip: image fitted / 100 %, text selectable; Enter pastes, Ctrl/Cmd+C copies, Esc closes – no other program, no file), ProblemReportDialog (crash / hang
                       of the last run: the report to read and copy, the log folder)
 tests/ThixClip.Tests  the tests (see above); FakeCloud = MatCloud in memory
+tests/ThixClip.Web.Tests  the tests of the web side (see "The web side")
 ```
 
 ## Conventions
@@ -153,7 +192,7 @@ tests/ThixClip.Tests  the tests (see above); FakeCloud = MatCloud in memory
   "DeviceName"; "app" -> no field); the business layer gets what it must not do itself (opening the browser) as a delegate.
 - **Relational rules** (the local SQLite, like MatCloud's Postgres): PascalCase tables/columns, key `Id` (64 bit), `CreateDate`,
   `CreateUserId`, `UpdateDate`, `UpdateUserId`, `UpdateState` (0 deleted, 1 created, 2 updated) for soft deletes / tombstones.
-- **Sync rules** (here and in MatCloud's clip module): one revision sequence per server; last writer wins by `UpdatedAt`; deleting wins and leaves a
+- **Sync rules** (here and in the web side, `src/ThixClip.Web`): one revision sequence per server; last writer wins by `UpdatedAt`; deleting wins and leaves a
   tombstone without content; the same content (SHA-256 of the UTF-8 text / the normalised PNG) under another key is merged
   (`MergedInto`); images go up after their entry (`NeedsImage`); retention is an account setting. Never log clipboard
   contents, passwords or tokens.
@@ -183,4 +222,4 @@ tests/ThixClip.Tests  the tests (see above); FakeCloud = MatCloud in memory
 - `.github/workflows/desktop.yml`: Windows (test, publish win-x64 single file = `ThixClipSetup.exe`), macOS (test, publish
   osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), publish (manifest `thixclip-update.json`, rolling releases
   `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
-- The server, its image and its compose files are MatCloud's (`../MatCloud`); this repository builds only the desktop app.
+- The server, its image and its compose files are MatCloud's (`../MatCloud`); this repository builds the desktop app (`desktop.yml`) and the packages of the web side (`module.yml`).

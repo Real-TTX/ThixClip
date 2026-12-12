@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    Tests of ThixClip's web side (ThixClip.Web) without its host: the business layer and the migrations against a real PostgreSQL
+    (THIXCLIP_TEST_DB: a connection string with the right to create databases, else those tests are skipped), the device API and the pages over
+    HTTP in a small test host with a fake IClipHost and a layout like a host's (Pages/Shared/_TestLayout), and the rules of the layers (MatDesign docs/PRODUCT-MODULES.md, section 1a).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="GitHubActionsTestLogger" Version="2.4.1" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ThixClip.Web\ThixClip.Web.csproj" />
+    <ProjectReference Include="..\..\src\ThixClip.Contract\ThixClip.Contract.csproj" />
+  </ItemGroup>
+
+</Project>

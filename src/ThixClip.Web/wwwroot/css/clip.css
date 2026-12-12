@@ -1,0 +1,53 @@
+/* ThixClip in the browser: the few looks of its pages that the toolkit (MatUi) does not have. Loaded by every page of ThixClip
+   (Pages/Shared/_ClipStyles.cshtml), only MatUi's tokens (--mat-*) inside, so it follows light, dark and the host's look. */
+
+/* ---- The history ------------------------------------------------------------------------------------------------------ */
+/* the part of the list that the live script replaces: its children are items of the list, as if the wrapper were not there */
+.clip-live-region { display: contents; }
+
+.clip-clips .mat-itemlist__divider { display: flex; align-items: baseline; justify-content: space-between; gap: var(--mat-space-3); }
+.clip-count { font-weight: 400; color: var(--mat-text-muted); font-size: var(--mat-fs-xs); text-transform: none; letter-spacing: 0; }
+.clip-clip .mat-item__title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.clip-link-text { color: var(--mat-accent-text); }
+.clip-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-2); }
+.clip-pill { display: inline-flex; align-items: center; gap: 4px; }
+.clip-pill .mat-icon { width: 12px; height: 12px; }
+/* a picture with transparent parts stands on a small checkerboard (in the toolkit's surfaces), so that it is seen in light and dark */
+.clip-thumb, .clip-preview__image { background: repeating-conic-gradient(var(--mat-surface-3) 0 25%, var(--mat-surface) 0 50%) 50% / 14px 14px; }
+
+/* the star of a row: an outline, filled in the accent when the clip is a favourite (the state is also aria-pressed and the label) */
+.clip-star .mat-icon { transition: fill var(--mat-dur) var(--mat-ease), color var(--mat-dur) var(--mat-ease); }
+.clip-star.is-on { color: var(--mat-accent-text); }
+.clip-star.is-on .mat-icon { fill: currentColor; }
+
+/* ---- One clip --------------------------------------------------------------------------------------------------------- */
+/* a button in the head of a card (copy the recognised text) stands at its right end */
+.clip-card-head > .mat-btn:last-child { margin-left: auto; }
+
+.clip-preview { overflow: hidden; padding: 0; }
+.clip-preview__image { display: grid; place-items: center; min-height: 160px; }
+.clip-preview__image img { display: block; max-width: 100%; max-height: 70vh; width: auto; height: auto; object-fit: contain; }
+.clip-ocr { margin: 0; padding: var(--mat-space-3) var(--mat-space-4); background: var(--mat-surface-2); border-radius: var(--mat-radius); white-space: pre-wrap; word-break: break-word; font: inherit; line-height: 1.55; max-height: 40vh; overflow: auto; }
+.clip-open-link { margin: 0; }
+.clip-open-link a { display: inline-flex; align-items: center; gap: var(--mat-space-1); }
+
+/* facts of a clip (type, dates, source): a label with its icon at the left, the value at the right, a line between the rows */
+.clip-facts { display: grid; grid-template-columns: minmax(0, max-content) 1fr; margin: 0; }
+.clip-facts dt, .clip-facts dd { margin: 0; padding: var(--mat-space-2) 0; border-bottom: 1px solid var(--mat-border); }
+.clip-facts dt { display: inline-flex; align-items: center; gap: var(--mat-space-2); color: var(--mat-text-muted); padding-right: var(--mat-space-4); }
+.clip-facts dd { text-align: right; overflow-wrap: anywhere; }
+.clip-facts dt:nth-last-of-type(1), .clip-facts dd:last-of-type { border-bottom: 0; }
+.clip-facts .mat-icon { width: 16px; height: 16px; }
+
+/* ---- Phones ----------------------------------------------------------------------------------------------------------- */
+@media (max-width: 599px) {
+  .clip-btn-row { flex-wrap: nowrap; }
+  .clip-btn-row .clip-btn-collapse > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .clip-btn-row .clip-btn-collapse { padding-inline: var(--mat-space-3); }
+  /* a row with five buttons (a picture: save, back, copy, download, delete) shows icons only, the first one too, so that it stays one row */
+  .clip-btn-row:has(> :nth-child(6)) > .mat-btn--primary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .clip-btn-row:has(> :nth-child(6)) > .mat-btn--primary { padding-inline: var(--mat-space-3); }
+  .clip-facts dd { text-align: left; }
+  .clip-facts { grid-template-columns: 1fr; }
+  .clip-facts dt { border-bottom: 0; padding-bottom: 0; }
+}

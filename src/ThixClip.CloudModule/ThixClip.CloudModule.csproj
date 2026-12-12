@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The adapter of ThixClip's web side to MatCloud (MatDesign docs/PRODUCT-MODULES.md, section 1a, layer 4): ClipModule implements MatCloud's module
+    contract (MatCloud.Modules) with ThixClip.Web, and ClipCloudHost answers ThixClip.Web's seam (IClipHost) from MatCloud's host services. It knows
+    the contract and the product, nothing else of MatCloud. MatCloud takes it as a package by version (ThixClipModuleVersion) and supplies
+    MatCloud.Modules and MatCloud.Contract itself: both are compiled against, never shipped (PrivateAssets="all").
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ThixClip.CloudModule</RootNamespace>
+    <AssemblyName>ThixClip.CloudModule</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>ThixClip.CloudModule</PackageId>
+    <Version>$(ThixClipModuleVersion)</Version>
+    <AssemblyVersion>$(ThixClipModuleVersion).0</AssemblyVersion>
+    <FileVersion>$(ThixClipModuleVersion).0</FileVersion>
+    <InformationalVersion>$(ThixClipModuleVersion)</InformationalVersion>
+    <Description>ThixClip as a module of MatCloud: the adapter of ThixClip.Web to MatCloud.Modules.</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/ThixClip</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MatCloud.Modules" Version="$(MatCloudModulesVersion)" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThixClip.Web\ThixClip.Web.csproj" />
+    <ProjectReference Include="..\ThixClip.Contract\ThixClip.Contract.csproj" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThixClip.CloudModule.Tests" />
+  </ItemGroup>
+
+</Project>

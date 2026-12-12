@@ -12,13 +12,14 @@ name: desktop
 #   every build      : workflow artifact "ThixClip-<version>" (all packages + update manifest)
 #   main (push)      : rolling release "release-channel" (OTA feed of release builds) + versioned release "v<version>"
 #   dev  (push)      : rolling pre-release "nightly-channel" (OTA feed of nightly builds)
-# The server is MatCloud (its own repository); src/ThixClip.Core/MatCloud is the copy of its contract.
+# The server is MatCloud (its own repository); src/ThixClip.Contract/MatCloud is the copy of its contract.
 
 on:
   push:
     branches: [main, dev]
     paths:
       - 'src/ThixClip/**'
+      - 'src/ThixClip.Contract/**'
       - 'src/ThixClip.Core/**'
       - 'tests/ThixClip.Tests/**'
       - 'branding/**'
@@ -30,6 +31,7 @@ on:
     branches: [main, dev]
     paths:
       - 'src/ThixClip/**'
+      - 'src/ThixClip.Contract/**'
       - 'src/ThixClip.Core/**'
       - 'tests/ThixClip.Tests/**'
       - 'branding/**'
