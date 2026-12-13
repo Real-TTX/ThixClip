@@ -234,7 +234,7 @@ public sealed class SyncServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Installed_by_ThixLauncher_ThixClip_connects_with_its_sign_in_once()
+    public async Task Installed_by_MatLauncher_ThixClip_connects_with_its_sign_in_once()
     {
         Assert.Null(await SyncService.ConnectFromLauncherAsync());
         ClipService.CaptureText("schon da");
@@ -256,7 +256,7 @@ public sealed class SyncServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task A_sign_in_of_ThixLauncher_waits_while_the_cloud_is_away_and_goes_when_it_was_used()
+    public async Task A_sign_in_of_MatLauncher_waits_while_the_cloud_is_away_and_goes_when_it_was_used()
     {
         var handoff = new DeviceHandoff(Server, _cloud.LeaveHandoff("ANNA-PC"), FakeCloud.UserName, DateTimeOffset.UtcNow.AddDays(1));
         CloudHandoff.Write(CloudApps.Clip, handoff);

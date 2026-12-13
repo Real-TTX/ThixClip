@@ -89,7 +89,7 @@ Startmenü, „Installierte Apps“, optional Autostart, „Anwendung ins Tray m
 Updates (vorausgewählt).
 Deinstallieren über „Installierte Apps“.
 
-**Ohne Fenster** (ThixLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
+**Ohne Fenster** (MatLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
 was angeboten wird, steht in `src/ThixClip.Core/installer.json` und im Update-Manifest unter `installer`):
 
 ```

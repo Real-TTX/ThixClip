@@ -39,7 +39,7 @@ internal sealed class FakeCloud : HttpMessageHandler
     /// <summary>The person refuses the code in the browser.</summary>
     public void DenyLink(string code) => SetLinkState(code, DeviceLinkState.Denied);
 
-    /// <summary>ThixLauncher on this computer asks for a sign-in of ThixClip (already confirmed); returns the poll token it leaves for ThixClip.</summary>
+    /// <summary>MatLauncher on this computer asks for a sign-in of ThixClip (already confirmed); returns the poll token it leaves for ThixClip.</summary>
     public string LeaveHandoff(string deviceName)
     {
         lock (_gate)
