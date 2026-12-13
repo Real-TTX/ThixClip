@@ -160,7 +160,7 @@ src/ThixClip          (Avalonia app)
   MatDesktop/         COPY of MatDesign's desktop toolkit (never edited here, see Build / run / test): MatTheme, MatWindow, MatTitleBar, MatNav,
                       MatIcon, MatSettingRow/MatFormField, MatTray/MatTrayMenu/MatTrayIcons, MatNotification, MatSetupWindow, MatVersion ...
   TrayBehavior        "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray): Title / Description (Windows / macOS words, the same in
-                      Einstellungen, the setup and ThixLauncher), ApplyTrayIcon (the tray icon only while on; at start and on
+                      Einstellungen, the setup and MatLauncher), ApplyTrayIcon (the tray icon only while on; at start and on
                       SettingsService.Changed – the TrayIcon object stays, notifications are MatNotification windows), ApplyDock (macOS:
                       the activation policy – regular while the window opened from the menu bar / a second start / the Dock is shown,
                       accessory when it hides; the shortcut's quick window stays out of the Dock; off: always in the Dock; Program sets
