@@ -33,6 +33,7 @@
   läuft im Infobereich / in der Menüleiste weiter (macOS: im Dock nur, solange das Fenster aus der Menüleiste geöffnet ist).
   Aus: kein Symbol im Tray, Schließen beendet ThixClip, jeder Start zeigt das Fenster, auf dem Mac eine gewöhnliche App im Dock;
   das Tastenkürzel öffnet und schließt das Fenster in beiden Fällen.
+- Tray-Standard (entschieden 13.12.2026): Tray **an**, Autostart **an**; fehlt der Wert in settings.json (bestehende Installation), gilt der Standard. Auf einem Mac ungetestet.
 - **MatCloud** (die Cloud der Thix-Apps, eigenes Repository, Docker, Port 4950): Einträge, Favoriten und Löschungen werden
   zwischen allen Geräten abgeglichen, im Browser liest, sucht, kopiert und ergänzt man den Verlauf auch unterwegs.
   Angemeldet wird **im Browser** (jedes Konto der MatCloud, auch eines über MatIdentity ohne Passwort): ThixClip zeigt einen
