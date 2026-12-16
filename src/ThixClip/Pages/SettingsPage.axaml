@@ -54,6 +54,7 @@
                   <ComboBoxItem Content="Dunkel" />
                 </ComboBox>
               </mat:MatSettingRow>
+              <mat:MatLanguageRow x:Name="LanguageRow" />
               <mat:MatSettingRow Title="Speicherdauer" Description="Ältere Einträge werden gelöscht. Favoriten und angeheftete Einträge bleiben." BorderThickness="0">
                 <ComboBox x:Name="RetentionChoice" MinWidth="170" AutomationProperties.Name="Speicherdauer" />
               </mat:MatSettingRow>

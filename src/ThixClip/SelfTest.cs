@@ -26,6 +26,8 @@ internal static class SelfTest
 
     public static async Task<int> RunAsync(string reportPath)
     {
+        // the self test looks for German words
+        App.ApplyLanguage(MatDesktop.MatLanguage.German);
         var report = new StringBuilder($"ThixClip {AppInfo.Version} self test, data folder {AppPaths.DataDirectory}{Environment.NewLine}");
         var failures = 0;
 

@@ -43,6 +43,9 @@ public sealed record AppSettings
 
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
 
+    /// <summary>The language of the program: "de", "en" or null = the system (MatDesktop's MatLanguage); it takes effect at the next start.</summary>
+    public string? Language { get; init; }
+
     public bool CheckForUpdates { get; init; } = true;
 
     /// <summary>Full auto update: install new versions without asking (on by default, the setup offers it).</summary>

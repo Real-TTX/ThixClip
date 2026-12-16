@@ -48,8 +48,8 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
 
-        // ThixClip speaks German, the texts of MatDesktop (title bar, menu, tray, setup) too.
-        MatText.Language = "de";
+        // The language of the program and of MatDesktop's texts (title bar, menu, tray, setup): the setting, else the system (MatDesign docs/LANGUAGES.md).
+        ApplyLanguage(LanguageForTests ?? SettingsService.Get().Language);
         // the icon of every window (MatWindow.DefaultIcon): the main window, the dialogs, the setup
         MatTheme.Install(this, new MatThemeOptions(Accent) { Icon = Ui.AppIcon });
         // the menu of the program on macOS: "Über ThixClip" opens About, "Einstellungen …" the settings (both in the main window, shown first)
@@ -276,6 +276,21 @@ public partial class App : Application
         ThemeChoice.Dark => MatAppearance.Dark,
         _ => MatAppearance.System,
     });
+
+    /// <summary>The language the tests choose before the app starts (Initialize takes it first, whatever the settings say).</summary>
+    internal static string? LanguageForTests { get; set; }
+
+    /// <summary>Sets the language of the process (null = the system); at the start, and in the tests and the snapshots.</summary>
+    public static string ApplyLanguage(string? setting) => MatLanguage.Apply(setting);
+
+    /// <summary>"Jetzt neu starten" of the setting Language: a new process waits for this one, which ends as Beenden does.</summary>
+    public void Restart()
+    {
+        if (MatRestart.Start())
+        {
+            ExitApplication();
+        }
+    }
 
     /// <summary>"Beenden": ends the application.</summary>
     public void ExitApplication()
