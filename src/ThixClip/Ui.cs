@@ -40,10 +40,10 @@ internal static class Ui
     public static Window? WindowOf(Control control) => TopLevel.GetTopLevel(control) as Window;
 
     /// <summary>Ctrl on Windows, Cmd on macOS: the modifier of the app's own shortcuts.</summary>
-    public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new("Strg", Avalonia.Input.KeyModifiers.Control);
+    public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new(T("Strg", "Ctrl"), Avalonia.Input.KeyModifiers.Control);
 
     /// <summary>Pause / resume recording: Ctrl+Shift+P, on macOS ⌘⇧P.</summary>
-    public static string PauseShortcut => OperatingSystem.IsMacOS() ? "⌘⇧P" : "Strg+Umschalt+P";
+    public static string PauseShortcut => OperatingSystem.IsMacOS() ? "⌘⇧P" : T("Strg+Umschalt+P", "Ctrl+Shift+P");
 
     /// <summary>Tests see what would be opened instead of starting the browser.</summary>
     internal static Action<string>? OpenExternalForTests { get; set; }
@@ -79,12 +79,18 @@ internal static class Ui
         var today = AppClock.Today;
         if (local.Date == today)
         {
-            return local.ToString("HH:mm");
+            return IsGerman ? local.ToString("HH:mm") : local.ToString("t", Culture);
         }
 
         if (local.Date == today.AddDays(-1))
         {
-            return $"Gestern, {local:HH:mm}";
+            return F("Gestern, {0:HH:mm}", "Yesterday, {0:t}", local);
+        }
+
+        if (!IsGerman)
+        {
+            // English: the formats of the culture ("Nov 12, 9:14 AM" / "11/12/2025")
+            return local.Year == today.Year ? $"{ShortMonthDay(local)}, {local.ToString("t", Culture)}" : local.ToString("d", Culture);
         }
 
         return local.Year == today.Year ? local.ToString("dd.MM., HH:mm") : local.ToString("dd.MM.yyyy");
@@ -96,11 +102,20 @@ internal static class Ui
         var local = value.ToLocalTime();
         if (local.Date == AppClock.Today)
         {
-            return $"Heute, {local:HH:mm}";
+            return F("Heute, {0:HH:mm}", "Today, {0:t}", local);
         }
 
-        return local.Date == AppClock.Today.AddDays(-1) ? $"Gestern, {local:HH:mm}" : local.ToString("dd.MM.yyyy, HH:mm");
+        if (local.Date == AppClock.Today.AddDays(-1))
+        {
+            return F("Gestern, {0:HH:mm}", "Yesterday, {0:t}", local);
+        }
+
+        return IsGerman ? local.ToString("dd.MM.yyyy, HH:mm") : local.ToString("g", Culture);
     }
+
+    /// <summary>Day and short month in the order of the culture, without the year (English: "Nov 12" / "12 Nov").</summary>
+    private static string ShortMonthDay(DateTimeOffset local) =>
+        local.ToString(Culture.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM", StringComparison.Ordinal), Culture);
 
     public static string FormatBytes(long bytes) => bytes switch
     {
@@ -111,10 +126,10 @@ internal static class Ui
 
     public static string RetentionText(int days) => days switch
     {
-        0 => "Unbegrenzt",
-        1 => "1 Tag",
-        365 => "1 Jahr",
-        _ => $"{days} Tage",
+        0 => T("Unbegrenzt", "Forever"),
+        1 => T("1 Tag", "1 day"),
+        365 => T("1 Jahr", "1 year"),
+        _ => F("{0} Tage", "{0} days", days),
     };
 }
 

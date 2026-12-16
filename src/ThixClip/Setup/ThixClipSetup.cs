@@ -47,7 +47,7 @@ internal static class ThixClipSetup
                                                   or System.Runtime.InteropServices.COMException or System.Security.SecurityException)
             {
                 Log.Error(isUninstall ? "Uninstall failed" : "Setup failed", exception);
-                throw new InvalidOperationException($"{exception.Message}\n\nDetails stehen im Protokoll ({AppPaths.LogDirectory}).", exception);
+                throw new InvalidOperationException(F("{0}\n\nDetails stehen im Protokoll ({1}).", "{0}\n\nDetails are in the log ({1}).", exception.Message, AppPaths.LogDirectory), exception);
             }
         });
 
@@ -77,35 +77,39 @@ internal static class ThixClipSetup
         {
             MatSetupMode.Uninstall =>
             [
-                MatSetupStep.Uninstall("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Einträge in der MatCloud bleiben in der Cloud."),
+                MatSetupStep.Uninstall(T("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Einträge in der MatCloud bleiben in der Cloud.",
+                    "The program, the Start menu entry, the desktop shortcut and the autostart are removed. Entries in MatCloud stay in the cloud.")),
             ],
             MatSetupMode.Update =>
             [
-                MatSetupStep.Welcome(string.Empty, Note("Ein laufendes ThixClip wird beendet und danach wieder gestartet. Dein Verlauf bleibt erhalten.")),
+                MatSetupStep.Welcome(string.Empty, Note(T("Ein laufendes ThixClip wird beendet und danach wieder gestartet. Dein Verlauf bleibt erhalten.", "A running ThixClip is closed and started again afterwards. Your history is kept."))),
             ],
             _ =>
             [
                 // SETUP-03: for the user, without administrator rights, and where to. The folder on a line of its own: wrapped
                 // inside a sentence the path breaks after "C:".
                 MatSetupStep.Welcome(
-                    $"ThixClip merkt sich, was du kopierst – Texte, Links und Bilder – und holt es mit {hotkey} zurück. Es läuft im Infobereich der Taskleiste.",
-                    Note($"Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{programFolder}")),
+                    F("ThixClip merkt sich, was du kopierst – Texte, Links und Bilder – und holt es mit {0} zurück. Es läuft im Infobereich der Taskleiste.",
+                        "ThixClip remembers what you copy – text, links and images – and brings it back with {0}. It runs in the notification area of the taskbar.", hotkey),
+                    Note(F("Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{0}", "Installed for your user account – without administrator rights – to\n{0}", programFolder))),
                 MatSetupStep.WithOptions(null, [.. Options()]),
             ],
         };
 
         var finish = isUninstall
             ? MatSetupStep.Finish(UninstalledText(deleteData: false), offersStart: false)
-            : MatSetupStep.Finish($"ThixClip {AppInfo.Version} ist installiert. Öffne es jederzeit mit {hotkey} oder über das Symbol im Infobereich.");
+            : MatSetupStep.Finish(F("ThixClip {0} ist installiert. Öffne es jederzeit mit {1} oder über das Symbol im Infobereich.",
+                "ThixClip {0} is installed. Open it any time with {1} or from the icon in the notification area.", AppInfo.Version, hotkey));
         var version = isUninstall ? installedVersion ?? AppInfo.Version : AppInfo.Version;
         var window = new MatSetupWindow(new MatSetup(AppInfo.ProductName, version, AppInfo.Channel, mode, steps, work)
         {
             Logo = Ui.Logo,
             WordMark = WordMark(),
-            InstalledVersion = installedVersion ?? "eine ältere Version",
+            InstalledVersion = installedVersion ?? T("eine ältere Version", "an older version"),
             Finish = finish,
-            DeleteDataText = "Auch meinen Verlauf löschen",
-            DeleteDataDescription = "Die Einträge, Bilder und Einstellungen auf diesem Computer. Ohne Haken bleiben sie für eine spätere Installation erhalten.",
+            DeleteDataText = T("Auch meinen Verlauf löschen", "Also delete my history"),
+            DeleteDataDescription = T("Die Einträge, Bilder und Einstellungen auf diesem Computer. Ohne Haken bleiben sie für eine spätere Installation erhalten.",
+                "The entries, images and settings on this computer. Unchecked, they are kept for a later installation."),
         });
         return window;
     }
@@ -119,7 +123,7 @@ internal static class ThixClipSetup
         var config = InstallerOptions.Config;
         if (config.Autostart is { } autostart)
         {
-            yield return MatSetupOption.Autostart("Im Infobereich, ohne Fenster") with { IsOn = autostart.Default };
+            yield return MatSetupOption.Autostart(T("Im Infobereich, ohne Fenster", "In the notification area, without a window")) with { IsOn = autostart.Default };
         }
 
         if (config.MinimizeToTray is { } tray)
@@ -129,12 +133,12 @@ internal static class ThixClipSetup
 
         if (config.DesktopShortcut is { } shortcut)
         {
-            yield return MatSetupOption.DesktopShortcut("Ein Startmenü-Eintrag wird immer angelegt") with { IsOn = shortcut.Default };
+            yield return MatSetupOption.DesktopShortcut(T("Ein Startmenü-Eintrag wird immer angelegt", "A Start menu entry is always created")) with { IsOn = shortcut.Default };
         }
 
         if (config.AutomaticUpdates is { } updates)
         {
-            yield return MatSetupOption.AutomaticUpdates("Neue Versionen ohne Rückfrage, ThixClip startet danach neu") with { IsOn = updates.Default };
+            yield return MatSetupOption.AutomaticUpdates(T("Neue Versionen ohne Rückfrage, ThixClip startet danach neu", "New versions without asking, ThixClip restarts afterwards")) with { IsOn = updates.Default };
         }
 
         // ThixClip opens no files: installer.json offers no file types, so there is no switch for them.
@@ -166,5 +170,5 @@ internal static class ThixClipSetup
     }
 
     private static string UninstalledText(bool deleteData) =>
-        deleteData ? "Programm und Verlauf wurden entfernt." : "Das Programm wurde entfernt. Dein Verlauf bleibt erhalten.";
+        deleteData ? T("Programm und Verlauf wurden entfernt.", "The program and the history were removed.") : T("Das Programm wurde entfernt. Dein Verlauf bleibt erhalten.", "The program was removed. Your history is kept.");
 }

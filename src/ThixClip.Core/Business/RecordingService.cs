@@ -47,7 +47,7 @@ public static class RecordingService
     {
         if (_pausedUntilRestart)
         {
-            return "Pausiert bis zum Neustart";
+            return T("Pausiert bis zum Neustart", "Paused until restart");
         }
 
         if (!IsPaused)
@@ -55,16 +55,16 @@ public static class RecordingService
             return "";
         }
 
-        return PausedUntil is { } until ? $"Pausiert bis {until.ToLocalTime():HH:mm}" : "Pausiert";
+        return PausedUntil is { } until ? F("Pausiert bis {0:HH:mm}", "Paused until {0:t}", until.ToLocalTime()) : T("Pausiert", "Paused");
     }
 
     public static string Text(PauseLength length) => length switch
     {
-        PauseLength.Minutes15 => "15 Minuten",
-        PauseLength.Minutes30 => "30 Minuten",
-        PauseLength.Hour1 => "1 Stunde",
-        PauseLength.UntilRestart => "Bis ThixClip neu startet",
-        PauseLength.UntilResumed => "Bis ich fortsetze",
+        PauseLength.Minutes15 => T("15 Minuten", "15 minutes"),
+        PauseLength.Minutes30 => T("30 Minuten", "30 minutes"),
+        PauseLength.Hour1 => T("1 Stunde", "1 hour"),
+        PauseLength.UntilRestart => T("Bis ThixClip neu startet", "Until ThixClip restarts"),
+        PauseLength.UntilResumed => T("Bis ich fortsetze", "Until I resume"),
         _ => length.ToString(),
     };
 
@@ -85,7 +85,7 @@ public static class RecordingService
     {
         if (!Enum.IsDefined(length))
         {
-            throw new BusinessException("Diese Pausendauer gibt es nicht.");
+            throw new BusinessException(T("Diese Pausendauer gibt es nicht.", "This pause length is not available."));
         }
 
         var minutes = length switch

@@ -21,15 +21,15 @@
       <mat:MatTitleBar.Center>
         <Grid ColumnDefinitions="*,Auto,Auto">
           <TextBox x:Name="SearchBox" Theme="{StaticResource MatSearchBox}" MaxWidth="620" HorizontalAlignment="Stretch"
-                   Watermark="Zwischenablage durchsuchen" AutomationProperties.Name="Zwischenablage durchsuchen" />
+                   Watermark="{mat:T Zwischenablage durchsuchen, Search the clipboard}" AutomationProperties.Name="{mat:T Zwischenablage durchsuchen, Search the clipboard}" />
 
           <!-- Recording: always in sight. Paused: "Fortsetzen" in the colours of a warning with the end of the pause (RefreshPause). -->
           <Button Grid.Column="1" x:Name="PauseButton" Click="OnPauseClick" Margin="12,0,10,0" VerticalAlignment="Center">
-            <controls:IconLabel x:Name="PauseLabel" Icon="pause" Text="Pausieren" />
+            <controls:IconLabel x:Name="PauseLabel" Icon="pause" Text="{mat:T Pausieren, Pause}" />
           </Button>
 
           <Button Grid.Column="2" x:Name="HotkeyBadge" Theme="{StaticResource MatButton.Link}" Click="OnHotkeyBadgeClick" VerticalAlignment="Center"
-                  ToolTip.Tip="Tastenkürzel ändern" AutomationProperties.Name="Tastenkürzel">
+                  ToolTip.Tip="{mat:T Tastenkürzel ändern, Change shortcut}" AutomationProperties.Name="{mat:T Tastenkürzel, Shortcut}">
             <controls:KeyCaps x:Name="HotkeyCaps" Padding="8,3" />
           </Button>
         </Grid>

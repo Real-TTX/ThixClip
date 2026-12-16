@@ -27,7 +27,7 @@ public static class SettingsService
 
     public static AppSettings SetHotkey(string text)
     {
-        var hotkey = HotkeyService.Parse(text) ?? throw new BusinessException("Dieses Tastenkürzel wird nicht unterstützt.", nameof(AppSettings.Hotkey));
+        var hotkey = HotkeyService.Parse(text) ?? throw new BusinessException(T("Dieses Tastenkürzel wird nicht unterstützt.", "This shortcut is not supported."), nameof(AppSettings.Hotkey));
         HotkeyService.Validate(hotkey);
         return Update(settings => settings with { Hotkey = HotkeyService.Format(hotkey) });
     }
@@ -40,7 +40,7 @@ public static class SettingsService
     {
         if (!ClipContract.IsValidRetention(days))
         {
-            throw new BusinessException("Diese Speicherdauer gibt es nicht.", nameof(AppSettings.RetentionDays));
+            throw new BusinessException(T("Diese Speicherdauer gibt es nicht.", "This Keep history option is not available."), nameof(AppSettings.RetentionDays));
         }
 
         var settings = Update(current => current with { RetentionDays = days });
@@ -98,10 +98,10 @@ public static class SettingsService
     {
         if (!ClipContract.IsValidRetention(settings.RetentionDays))
         {
-            throw new BusinessException("Diese Speicherdauer gibt es nicht.", nameof(AppSettings.RetentionDays));
+            throw new BusinessException(T("Diese Speicherdauer gibt es nicht.", "This Keep history option is not available."), nameof(AppSettings.RetentionDays));
         }
 
-        var hotkey = HotkeyService.Parse(settings.Hotkey) ?? throw new BusinessException("Dieses Tastenkürzel wird nicht unterstützt.", nameof(AppSettings.Hotkey));
+        var hotkey = HotkeyService.Parse(settings.Hotkey) ?? throw new BusinessException(T("Dieses Tastenkürzel wird nicht unterstützt.", "This shortcut is not supported."), nameof(AppSettings.Hotkey));
         HotkeyService.Validate(hotkey);
     }
 }

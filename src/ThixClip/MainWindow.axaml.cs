@@ -58,10 +58,10 @@ public partial class MainWindow : MatWindow
 
         // The menu: the sections, Settings below the line, the version at the foot (= About), folded or open as last time.
         var command = Ui.CommandKey.Name;
-        _navHistory = new MatNavItem("clock", "Verlauf", $"{command}+1") { IsCurrent = true };
-        _navImages = new MatNavItem("image", "Bilder", $"{command}+2");
-        _navFavorites = new MatNavItem("star", "Favoriten", $"{command}+3");
-        _navSettings = new MatNavItem("settings", "Einstellungen", $"{command}+,");
+        _navHistory = new MatNavItem("clock", T("Verlauf", "History"), $"{command}+1") { IsCurrent = true };
+        _navImages = new MatNavItem("image", T("Bilder", "Images"), $"{command}+2");
+        _navFavorites = new MatNavItem("star", T("Favoriten", "Favorites"), $"{command}+3");
+        _navSettings = new MatNavItem("settings", T("Einstellungen", "Settings"), $"{command}+,");
         Sidebar.Items.AddRange([_navHistory, _navImages, _navFavorites]);
         Sidebar.Settings = _navSettings;
         Sidebar.Version = AppInfo.Version;
@@ -540,10 +540,10 @@ public partial class MainWindow : MatWindow
     /// </summary>
     private void AddToMenuFoot()
     {
-        RetentionDescription = new TextBlock { Text = "Wie lange sollen Zwischenablage-Einträge gespeichert werden?" }.Themed("MatText.Muted");
+        RetentionDescription = new TextBlock { Text = T("Wie lange sollen Zwischenablage-Einträge gespeichert werden?", "How long should clipboard entries be kept?") }.Themed("MatText.Muted");
         RetentionChoice = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-        AutomationProperties.SetName(RetentionChoice, "Speicherdauer");
-        RetentionHint = new TextBlock { Text = "Favoriten und angeheftete Einträge bleiben immer." }.Themed("MatText.Faint");
+        AutomationProperties.SetName(RetentionChoice, T("Speicherdauer", "Keep history"));
+        RetentionHint = new TextBlock { Text = T("Favoriten und angeheftete Einträge bleiben immer.", "Favorites and pinned entries are always kept.") }.Themed("MatText.Faint");
         RetentionCard = new Border
         {
             Padding = new Thickness(14, 12),
@@ -552,7 +552,7 @@ public partial class MainWindow : MatWindow
                 Spacing = 8,
                 Children =
                 {
-                    new TextBlock { Text = "Speicherdauer", FontWeight = FontWeight.SemiBold },
+                    new TextBlock { Text = T("Speicherdauer", "Keep history"), FontWeight = FontWeight.SemiBold },
                     RetentionDescription,
                     RetentionChoice,
                     RetentionHint,
@@ -617,10 +617,10 @@ public partial class MainWindow : MatWindow
 
         RetentionChoice.IsEnabled = !AccessPolicy.IsConfigurationLocked;
         RetentionHint.Text = AccessPolicy.IsConfigurationLocked
-            ? "Von deiner Organisation festgelegt."
+            ? T("Von deiner Organisation festgelegt.", "Set by your organization.")
             : settings.Cloud.IsConnected
-                ? "Gilt für alle Geräte des Cloud-Kontos. Favoriten und angeheftete Einträge bleiben immer."
-                : "Favoriten und angeheftete Einträge bleiben immer.";
+                ? T("Gilt für alle Geräte des Cloud-Kontos. Favoriten und angeheftete Einträge bleiben immer.", "Applies to every device of the cloud account. Favorites and pinned entries are always kept.")
+                : T("Favoriten und angeheftete Einträge bleiben immer.", "Favorites and pinned entries are always kept.");
         HotkeyCaps.Keys = settings.Hotkey;
         RefreshCloudStatus();
     }
@@ -647,12 +647,12 @@ public partial class MainWindow : MatWindow
         var status = SyncService.Status;
         (CloudText.Text, var dot) = status.State switch
         {
-            CloudState.Online => ($"Synchronisiert · {cloud.UserName}", "Mat.Success"),
-            CloudState.Syncing => ("Synchronisiere …", "Mat.Accent"),
-            CloudState.Connecting => ("Verbinde …", "Mat.Accent"),
-            CloudState.Offline => ("Cloud nicht erreichbar", "Mat.Warning"),
-            CloudState.SignedOut => ("Abgemeldet – neu anmelden", "Mat.Danger"),
-            _ => cloud.IsConnected ? ("Cloud verbunden", "Mat.Success") : ("Mit Cloud verbinden", (string?)null),
+            CloudState.Online => (F("Synchronisiert · {0}", "Synced · {0}", cloud.UserName), "Mat.Success"),
+            CloudState.Syncing => (T("Synchronisiere …", "Syncing …"), "Mat.Accent"),
+            CloudState.Connecting => (T("Verbinde …", "Connecting …"), "Mat.Accent"),
+            CloudState.Offline => (T("Cloud nicht erreichbar", "Cloud not reachable"), "Mat.Warning"),
+            CloudState.SignedOut => (T("Abgemeldet – neu anmelden", "Signed out – sign in again"), "Mat.Danger"),
+            _ => cloud.IsConnected ? (T("Cloud verbunden", "Cloud connected"), "Mat.Success") : (T("Mit Cloud verbinden", "Connect to cloud"), (string?)null),
         };
         CloudDot.IsVisible = dot is not null;
         if (dot is not null)
@@ -660,7 +660,7 @@ public partial class MainWindow : MatWindow
             CloudDot.Use(Shape.FillProperty, dot);
         }
 
-        var tip = status.LastSync is { } last ? $"{status.Message} (zuletzt {last:HH:mm:ss})" : status.Message;
+        var tip = status.LastSync is { } last ? F("{0} (zuletzt {1:HH:mm:ss})", "{0} (last {1:T})", status.Message, last) : status.Message;
         ToolTip.SetTip(CloudStatus, IsSidebarCollapsed ? $"{CloudText.Text}\n{tip}" : tip);
         AutomationProperties.SetName(CloudStatus, CloudText.Text);
     }
@@ -706,11 +706,11 @@ public partial class MainWindow : MatWindow
         PauseLabel.Icon = paused ? "play" : "pause";
         var until = RecordingService.PausedUntil;
         var state = RecordingService.Describe();
-        PauseLabel.Text = !paused ? "Pausieren"
-            : until is { } end ? $"Fortsetzen · pausiert bis {end.ToLocalTime():HH:mm}"
-            : $"Fortsetzen · {(state.Length > 0 ? char.ToLowerInvariant(state[0]) + state[1..] : state)}";
-        ToolTip.SetTip(PauseButton, paused ? $"Aufzeichnung fortsetzen ({Ui.PauseShortcut})" : $"Aufzeichnung pausieren … ({Ui.PauseShortcut})");
-        AutomationProperties.SetName(PauseButton, paused ? "Aufzeichnung fortsetzen" : "Aufzeichnung pausieren");
+        PauseLabel.Text = !paused ? T("Pausieren", "Pause")
+            : until is { } end ? F("Fortsetzen · pausiert bis {0:HH:mm}", "Resume · paused until {0:t}", end.ToLocalTime())
+            : F("Fortsetzen · {0}", "Resume · {0}", state.Length > 0 ? char.ToLowerInvariant(state[0]) + state[1..] : state);
+        ToolTip.SetTip(PauseButton, paused ? F("Aufzeichnung fortsetzen ({0})", "Resume recording ({0})", Ui.PauseShortcut) : F("Aufzeichnung pausieren … ({0})", "Pause recording … ({0})", Ui.PauseShortcut));
+        AutomationProperties.SetName(PauseButton, paused ? T("Aufzeichnung fortsetzen", "Resume recording") : T("Aufzeichnung pausieren", "Pause recording"));
     }
 
     private async void OnPauseClick(object? sender, RoutedEventArgs e) => await App.Instance.TogglePauseAsync(this);

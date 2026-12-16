@@ -174,10 +174,10 @@ internal static class Snapshot
                 return;
             }
 
-            run.Progress.Report(new MatSetupReport($"Installiere ThixClip nach {ProgramFolder}", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Programmdatei kopiert", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Startmenü-Eintrag angelegt", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Autostart bei der Windows-Anmeldung eingerichtet", MatSetupStepState.Running, 65));
+            run.Progress.Report(new MatSetupReport(F("Installiere ThixClip nach {0}", "Installing ThixClip to {0}", ProgramFolder), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Programmdatei kopiert", "Program file copied"), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Startmenü-Eintrag angelegt", "Start menu entry created"), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Autostart bei der Windows-Anmeldung eingerichtet", "Set to start at Windows sign-in"), MatSetupStepState.Running, 65));
             await hold.Task;
         });
         window.Show();
@@ -286,7 +286,7 @@ internal static class Snapshot
 
     private static void RenderToast(string folder, string theme, SnapshotReport report)
     {
-        var toast = MatNotification.Show("Update verfügbar", "ThixClip 1.0.1 kann installiert werden (Einstellungen › Updates).");
+        var toast = MatNotification.Show(T("Update verfügbar", "Update available"), T("ThixClip 1.0.1 kann installiert werden (Einstellungen › Updates).", "ThixClip 1.0.1 can be installed (Settings › Updates)."));
         Settle(toast);
         Save(toast, folder, $"toast-{theme}.png", report);
         toast.Close();
@@ -304,7 +304,7 @@ internal static class Snapshot
             foreach (var paused in new[] { false, true })
             {
                 var name = paused ? $"tray-icon-{platform}-paused.png" : $"tray-icon-{platform}.png";
-                var state = paused ? MatState.Custom("Pausiert bis 15:02", "--mat-warning", MatStateMark.Pause) : MatState.Running;
+                var state = paused ? MatState.Custom(T("Pausiert bis 15:02", "Paused until 3:02 PM"), "--mat-warning", MatStateMark.Pause) : MatState.Running;
                 using var mark = Tray.TrayIcon.Mark(template);
                 File.WriteAllBytes(Path.Combine(folder, name), MatTrayIcons.Png(mark, state, template));
                 report.Written.Add(name);

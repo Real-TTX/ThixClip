@@ -26,7 +26,7 @@ public sealed class PauseDialog : MatWindow
 
     private PauseDialog(PauseLength initial)
     {
-        Title = "Aufzeichnung pausieren";
+        Title = T("Aufzeichnung pausieren", "Pause recording");
         Width = 400;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
@@ -34,7 +34,7 @@ public sealed class PauseDialog : MatWindow
         this.Use(BackgroundProperty, "Mat.Surface");
 
         _lengths.Theme = Ui.Theme("MatList");
-        AutomationProperties.SetName(_lengths, "Dauer");
+        AutomationProperties.SetName(_lengths, T("Dauer", "Duration"));
         foreach (var length in RecordingService.Choices)
         {
             var item = new ListBoxItem
@@ -52,13 +52,13 @@ public sealed class PauseDialog : MatWindow
 
         var pause = new Button
         {
-            Content = new IconLabel { Icon = "pause", Text = "Pausieren" },
+            Content = new IconLabel { Icon = "pause", Text = T("Pausieren", "Pause") },
             IsDefault = true,
             Theme = Ui.Theme("MatButton.Primary"),
         };
         pause.Click += (_, _) => Choose();
 
-        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = "Abbrechen" }, IsCancel = true };
+        var cancel = new Button { Content = new IconLabel { Icon = "x", Text = T("Abbrechen", "Cancel") }, IsCancel = true };
         cancel.Click += (_, _) => Close();
 
         Content = new StackPanel
@@ -69,11 +69,11 @@ public sealed class PauseDialog : MatWindow
                 new TextBlock { Text = Title, FontSize = MatTokens.Type.FsLg, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 6) },
                 new TextBlock
                 {
-                    Text = "Solange die Pause läuft, kommt nichts Kopiertes in den Verlauf.",
+                    Text = T("Solange die Pause läuft, kommt nichts Kopiertes in den Verlauf.", "While the pause lasts, nothing you copy goes into the history."),
                     TextWrapping = TextWrapping.Wrap,
                     Margin = new Thickness(0, 0, 0, 14),
                 }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted"),
-                new TextBlock { Text = "Dauer", Theme = Ui.Theme("MatText.FieldLabel"), Margin = new Thickness(0, 0, 0, 6) },
+                new TextBlock { Text = T("Dauer", "Duration"), Theme = Ui.Theme("MatText.FieldLabel"), Margin = new Thickness(0, 0, 0, 6) },
                 _lengths,
                 new ActionBar { Margin = new Thickness(0, 20, 0, 0), Children = { pause, cancel } },
             },

@@ -15,17 +15,17 @@
       <DockPanel Margin="26,22,22,16">
         <!-- Title and toolbar (filter, sort) in one line -->
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,14">
-          <TextBlock x:Name="TitleText" Text="Verlauf" Theme="{StaticResource MatText.PageTitle}" VerticalAlignment="Center" />
+          <TextBlock x:Name="TitleText" Text="{mat:T 'Verlauf', 'History'}" Theme="{StaticResource MatText.PageTitle}" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <ComboBox x:Name="KindFilter" MinWidth="128" AutomationProperties.Name="Typ" ToolTip.Tip="Nach Typ filtern">
-              <ComboBoxItem Content="Alle Typen" />
+            <ComboBox x:Name="KindFilter" MinWidth="128" AutomationProperties.Name="{mat:T 'Typ', 'Type'}" ToolTip.Tip="{mat:T 'Nach Typ filtern', 'Filter by type'}">
+              <ComboBoxItem Content="{mat:T 'Alle Typen', 'All types'}" />
               <ComboBoxItem Content="Text" />
               <ComboBoxItem Content="Links" />
-              <ComboBoxItem Content="Bilder" />
+              <ComboBoxItem Content="{mat:T 'Bilder', 'Images'}" />
             </ComboBox>
-            <ComboBox x:Name="SortChoice" MinWidth="150" AutomationProperties.Name="Sortierung" ToolTip.Tip="Sortierung">
-              <ComboBoxItem Content="Neueste zuerst" />
-              <ComboBoxItem Content="Älteste zuerst" />
+            <ComboBox x:Name="SortChoice" MinWidth="150" AutomationProperties.Name="{mat:T 'Sortierung', 'Sort order'}" ToolTip.Tip="{mat:T 'Sortierung', 'Sort order'}">
+              <ComboBoxItem Content="{mat:T 'Neueste zuerst', 'Newest first'}" />
+              <ComboBoxItem Content="{mat:T 'Älteste zuerst', 'Oldest first'}" />
             </ComboBox>
           </StackPanel>
         </Grid>
@@ -36,7 +36,7 @@
                      TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" MaxWidth="320" />
           <controls:ActionBar DockPanel.Dock="Left" VerticalAlignment="Center">
             <Button x:Name="ClearButton" Theme="{StaticResource MatButton.Danger}" controls:ActionBar.Separated="True" Click="OnClearClick">
-              <controls:IconLabel Icon="trash" Text="Verlauf löschen …" />
+              <controls:IconLabel Icon="trash" Text="{mat:T 'Verlauf löschen …', 'Clear history …'}" />
             </Button>
           </controls:ActionBar>
           <WrapPanel x:Name="KeyHints" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16,0,0,0" />
@@ -44,7 +44,7 @@
 
         <Panel>
           <ListBox x:Name="ClipList" Theme="{StaticResource MatList}" ItemContainerTheme="{StaticResource MatCardRow}" SelectionMode="Single"
-                   AutomationProperties.Name="Einträge" Padding="0,0,14,0" Margin="0,0,-14,0">
+                   AutomationProperties.Name="{mat:T 'Einträge', 'Entries'}" Padding="0,0,14,0" Margin="0,0,-14,0">
             <ListBox.ItemsPanel>
               <ItemsPanelTemplate>
                 <VirtualizingStackPanel />
@@ -65,7 +65,7 @@
                       <Panel>
                         <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
                         <mat:MatIcon Icon="download" IsVisible="{Binding IsImagePending}" Size="20"
-                                     Foreground="{DynamicResource Mat.TextFaint}" HorizontalAlignment="Center" ToolTip.Tip="Wird aus der Cloud geladen" />
+                                     Foreground="{DynamicResource Mat.TextFaint}" HorizontalAlignment="Center" ToolTip.Tip="{mat:T 'Wird aus der Cloud geladen', 'Loading from the cloud'}" />
                       </Panel>
                     </Border>
                     <Border IsVisible="{Binding IsText}" Width="36" Height="36" Margin="2,0,14,0" CornerRadius="{DynamicResource Mat.Radius}" VerticalAlignment="Center"
@@ -84,11 +84,11 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,4,0" Spacing="6">
-                      <mat:MatIcon Icon="pin" IsVisible="{Binding IsPinned}" Size="14" Foreground="{DynamicResource Mat.AccentText}" ToolTip.Tip="Angeheftet" />
+                      <mat:MatIcon Icon="pin" IsVisible="{Binding IsPinned}" Size="14" Foreground="{DynamicResource Mat.AccentText}" ToolTip.Tip="{mat:T 'Angeheftet', 'Pinned'}" />
                       <TextBlock Text="{Binding TimeText}" Theme="{StaticResource MatText.Muted}" TextWrapping="NoWrap" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button Grid.Column="3" Theme="{StaticResource MatButton.Icon}" Click="OnStarClick" Focusable="False" VerticalAlignment="Center"
-                            ToolTip.Tip="Favorit" AutomationProperties.Name="Favorit">
+                            ToolTip.Tip="{mat:T 'Favorit', 'Favorite'}" AutomationProperties.Name="{mat:T 'Favorit', 'Favorite'}">
                       <Panel>
                         <controls:IconLabel Icon="star" IconSize="18" IsVisible="{Binding !IsFavorite}" />
                         <controls:IconLabel Icon="star" IconSize="18" IsIconFilled="True" IsVisible="{Binding IsFavorite}"
@@ -123,7 +123,7 @@
               <Panel>
                 <Image Source="{Binding Preview}" IsVisible="{Binding IsImage}" Stretch="Uniform" MaxHeight="300"
                        RenderOptions.BitmapInterpolationMode="HighQuality" />
-                <TextBlock IsVisible="{Binding IsImagePending}" Text="Das Bild wird aus der Cloud geladen …" Theme="{StaticResource MatText.Muted}"
+                <TextBlock IsVisible="{Binding IsImagePending}" Text="{mat:T 'Das Bild wird aus der Cloud geladen …', 'The image is loading from the cloud …'}" Theme="{StaticResource MatText.Muted}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                 <ScrollViewer IsVisible="{Binding IsText}" MaxHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                   <SelectableTextBlock Text="{Binding FullText}" TextWrapping="Wrap" Margin="16,14" LineHeight="21" />
@@ -133,10 +133,10 @@
 
             <!-- Actions in one line, icons only (the pane is narrow): positive to negative, delete with a gap -->
             <controls:ActionBar x:Name="DetailActions" Separation="16">
-              <Button x:Name="PasteButton" Classes="icon" Theme="{StaticResource MatButton.Primary}" Click="OnPasteClick" AutomationProperties.Name="Einfügen">
+              <Button x:Name="PasteButton" Classes="icon" Theme="{StaticResource MatButton.Primary}" Click="OnPasteClick" AutomationProperties.Name="{mat:T 'Einfügen', 'Paste'}">
                 <controls:IconLabel Icon="paste" />
               </Button>
-              <Button x:Name="CopyButton" Classes="icon" Click="OnCopyClick" AutomationProperties.Name="Kopieren">
+              <Button x:Name="CopyButton" Classes="icon" Click="OnCopyClick" AutomationProperties.Name="{mat:T 'Kopieren', 'Copy'}">
                 <controls:IconLabel Icon="copy" />
               </Button>
               <Button x:Name="OpenButton" Classes="icon" Click="OnOpenClick" ToolTip.Tip="{Binding OpenTip}" AutomationProperties.Name="{Binding OpenName}">
@@ -149,7 +149,7 @@
                 <controls:IconLabel Icon="star" IsIconFilled="{Binding IsFavorite}" />
               </Button>
               <Button x:Name="DeleteButton" Classes="icon" Theme="{StaticResource MatButton.Danger}" controls:ActionBar.Separated="True" Click="OnDeleteClick"
-                      AutomationProperties.Name="Löschen">
+                      AutomationProperties.Name="{mat:T 'Löschen', 'Delete'}">
                 <controls:IconLabel Icon="trash" />
               </Button>
             </controls:ActionBar>
@@ -159,14 +159,14 @@
               <Border Height="1" Background="{DynamicResource Mat.Border}" />
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <mat:MatIcon Icon="sparkles" Size="18" Foreground="{DynamicResource Mat.AccentText}" />
-                <TextBlock Text="Erkannter Text (OCR)" FontWeight="SemiBold" />
+                <TextBlock Text="{mat:T 'Erkannter Text (OCR)', 'Recognized text (OCR)'}" FontWeight="SemiBold" />
               </StackPanel>
               <Border Background="{DynamicResource Mat.Surface2}" CornerRadius="{DynamicResource Mat.RadiusLg}" Padding="14,12">
                 <Grid ColumnDefinitions="*,Auto">
                   <SelectableTextBlock Text="{Binding OcrText}" IsVisible="{Binding HasOcrText}" TextWrapping="Wrap" LineHeight="21" VerticalAlignment="Center" />
                   <TextBlock Text="{Binding OcrPlaceholder}" IsVisible="{Binding !HasOcrText}" Theme="{StaticResource MatText.Muted}" />
                   <Button Grid.Column="1" Theme="{StaticResource MatButton.Icon}" VerticalAlignment="Top" Margin="8,-6,-6,0" Click="OnCopyOcrClick" IsVisible="{Binding HasOcrText}"
-                          ToolTip.Tip="Erkannten Text kopieren" AutomationProperties.Name="Erkannten Text kopieren">
+                          ToolTip.Tip="{mat:T 'Erkannten Text kopieren', 'Copy recognized text'}" AutomationProperties.Name="{mat:T 'Erkannten Text kopieren', 'Copy recognized text'}">
                     <mat:MatIcon Icon="copy" Size="16" />
                   </Button>
                 </Grid>
@@ -180,7 +180,7 @@
                 <mat:MatIcon Icon="{Binding KindIcon}" Size="16" Foreground="{DynamicResource Mat.TextMuted}" Margin="0,0,12,0" />
                 <DockPanel Grid.Column="1">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding TypeText}" />
-                  <TextBlock Text="Typ" Foreground="{DynamicResource Mat.TextMuted}" />
+                  <TextBlock Text="{mat:T 'Typ', 'Type'}" Foreground="{DynamicResource Mat.TextMuted}" />
                 </DockPanel>
               </Grid>
               <Grid ColumnDefinitions="Auto,*" Classes="fact" IsVisible="{Binding IsImage}">
@@ -197,35 +197,35 @@
                 <mat:MatIcon Icon="layers" Size="16" Foreground="{DynamicResource Mat.TextMuted}" Margin="0,0,12,0" />
                 <DockPanel Grid.Column="1">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" />
-                  <TextBlock Text="Größe" Foreground="{DynamicResource Mat.TextMuted}" />
+                  <TextBlock Text="{mat:T 'Größe', 'Size'}" Foreground="{DynamicResource Mat.TextMuted}" />
                 </DockPanel>
               </Grid>
               <Grid ColumnDefinitions="Auto,*" Classes="fact">
                 <mat:MatIcon Icon="clock" Size="16" Foreground="{DynamicResource Mat.TextMuted}" Margin="0,0,12,0" />
                 <DockPanel Grid.Column="1">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding CreatedText}" />
-                  <TextBlock Text="Erstellt" Foreground="{DynamicResource Mat.TextMuted}" />
+                  <TextBlock Text="{mat:T 'Erstellt', 'Created'}" Foreground="{DynamicResource Mat.TextMuted}" />
                 </DockPanel>
               </Grid>
               <Grid ColumnDefinitions="Auto,*" Classes="fact">
                 <mat:MatIcon Icon="copy" Size="16" Foreground="{DynamicResource Mat.TextMuted}" Margin="0,0,12,0" />
                 <DockPanel Grid.Column="1">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding CopiedText}" />
-                  <TextBlock Text="Zuletzt kopiert" Foreground="{DynamicResource Mat.TextMuted}" />
+                  <TextBlock Text="{mat:T 'Zuletzt kopiert', 'Last copied'}" Foreground="{DynamicResource Mat.TextMuted}" />
                 </DockPanel>
               </Grid>
               <Grid ColumnDefinitions="Auto,*" Classes="fact">
                 <mat:MatIcon Icon="monitor" Size="16" Foreground="{DynamicResource Mat.TextMuted}" Margin="0,0,12,0" />
                 <DockPanel Grid.Column="1">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding SourceText}" TextTrimming="CharacterEllipsis" MaxWidth="220" />
-                  <TextBlock Text="Quelle" Foreground="{DynamicResource Mat.TextMuted}" />
+                  <TextBlock Text="{mat:T 'Quelle', 'Source'}" Foreground="{DynamicResource Mat.TextMuted}" />
                 </DockPanel>
               </Grid>
               <Grid ColumnDefinitions="Auto,*" Classes="fact last">
                 <mat:MatIcon Icon="clipboard" Size="16" Foreground="{DynamicResource Mat.TextMuted}" Margin="0,0,12,0" />
                 <DockPanel Grid.Column="1">
                   <TextBlock DockPanel.Dock="Right" Text="{Binding RetentionText}" />
-                  <TextBlock Text="Speicherdauer" Foreground="{DynamicResource Mat.TextMuted}" />
+                  <TextBlock Text="{mat:T 'Speicherdauer', 'Retention'}" Foreground="{DynamicResource Mat.TextMuted}" />
                 </DockPanel>
               </Grid>
             </StackPanel>
@@ -233,7 +233,7 @@
           </StackPanel>
         </ScrollViewer>
 
-        <TextBlock x:Name="NoSelection" Text="Wähle einen Eintrag aus." Theme="{StaticResource MatText.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False" />
+        <TextBlock x:Name="NoSelection" Text="{mat:T 'Wähle einen Eintrag aus.', 'Choose an entry.'}" Theme="{StaticResource MatText.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False" />
       </Panel>
     </Border>
   </Grid>

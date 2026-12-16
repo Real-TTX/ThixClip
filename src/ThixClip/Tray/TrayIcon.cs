@@ -105,15 +105,15 @@ internal sealed class TrayIcon : IDisposable
         var settings = SettingsService.Get();
         _menu.State = State;
         _menu.OpenShortcut = settings.Hotkey; // at the right of "ThixClip öffnen" (DESK-07)
-        _menu.TooltipText = $"Öffnen mit {HotkeyService.Display(settings.Hotkey)}";
+        _menu.TooltipText = F("Öffnen mit {0}", "Open with {0}", HotkeyService.Display(settings.Hotkey));
         _menu.InstallUpdate = _updateAvailable ? () => _app.ShowMainWindow(window => window.ShowSettings(Pages.SettingsPage.UpdatesTab)) : null;
         _menu.ClearOwn();
 
         var recent = ClipService.Query(new ClipQuery()).Where(entry => !entry.IsPinned).Take(RecentCount).ToList();
-        _menu.AddOwn("Zuletzt kopiert", null);
+        _menu.AddOwn(T("Zuletzt kopiert", "Recently copied"), null);
         if (recent.Count == 0)
         {
-            _menu.AddOwn("Noch nichts kopiert", null);
+            _menu.AddOwn(T("Noch nichts kopiert", "Nothing copied yet"), null);
         }
 
         foreach (var entry in recent)
@@ -126,16 +126,16 @@ internal sealed class TrayIcon : IDisposable
         _menu.AddOwnSeparator();
         if (RecordingService.IsPaused)
         {
-            _menu.AddOwn($"Aufzeichnung fortsetzen ({RecordingService.Describe()})", RecordingService.Resume);
+            _menu.AddOwn(F("Aufzeichnung fortsetzen ({0})", "Resume recording ({0})", RecordingService.Describe()), RecordingService.Resume);
         }
         else
         {
-            _menu.AddOwn("Aufzeichnung pausieren …", () => _ = _app.TogglePauseAsync());
+            _menu.AddOwn(T("Aufzeichnung pausieren …", "Pause recording …"), () => _ = _app.TogglePauseAsync());
         }
 
         if (settings.Cloud.IsConnected)
         {
-            _menu.AddOwn("Jetzt synchronisieren", SyncService.Kick);
+            _menu.AddOwn(T("Jetzt synchronisieren", "Sync now"), SyncService.Kick);
         }
     }
 
@@ -147,7 +147,7 @@ internal sealed class TrayIcon : IDisposable
         }
         catch (BusinessException exception)
         {
-            ShowNotification("Kopieren nicht möglich", exception.Message, isWarning: true);
+            ShowNotification(T("Kopieren nicht möglich", "Can’t copy"), exception.Message, isWarning: true);
         }
     }
 
@@ -155,7 +155,7 @@ internal sealed class TrayIcon : IDisposable
     {
         if (entry.Kind == ClipKind.Image)
         {
-            return $"Bild ({entry.ImageWidth} × {entry.ImageHeight})";
+            return F("Bild ({0} × {1})", "Image ({0} × {1})", entry.ImageWidth, entry.ImageHeight);
         }
 
         var text = string.Join(' ', (entry.Text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));

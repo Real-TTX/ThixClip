@@ -92,14 +92,14 @@ public partial class HistoryPage : UserControl
         };
 
         var command = Ui.CommandKey.Name;
-        ToolTip.SetTip(PasteButton, "In die vorherige App einfügen (Enter)");
-        ToolTip.SetTip(CopyButton, $"In die Zwischenablage kopieren ({command}+C)");
-        ToolTip.SetTip(DeleteButton, OperatingSystem.IsMacOS() ? "Löschen (⌘⌫)" : "Löschen (Strg+Entf)");
+        ToolTip.SetTip(PasteButton, T("In die vorherige App einfügen (Enter)", "Paste into the previous app (Enter)"));
+        ToolTip.SetTip(CopyButton, F("In die Zwischenablage kopieren ({0}+C)", "Copy to the clipboard ({0}+C)", command));
+        ToolTip.SetTip(DeleteButton, OperatingSystem.IsMacOS() ? T("Löschen (⌘⌫)", "Delete (⌘⌫)") : T("Löschen (Strg+Entf)", "Delete (Ctrl+Del)"));
 
         BuildKeyHints();
         ToolTip.SetTip(ClearButton, OperatingSystem.IsMacOS()
-            ? "Was in einem Zeitraum kopiert wurde löschen (⌘⇧⌫)"
-            : "Was in einem Zeitraum kopiert wurde löschen (Strg+Umschalt+Entf)");
+            ? T("Was in einem Zeitraum kopiert wurde löschen (⌘⇧⌫)", "Delete what was copied in a time range (⌘⇧⌫)")
+            : T("Was in einem Zeitraum kopiert wurde löschen (Strg+Umschalt+Entf)", "Delete what was copied in a time range (Ctrl+Shift+Del)"));
         Refresh();
         SizeChanged += (_, e) => AdaptToWidth(e.NewSize.Width);
     }
@@ -177,7 +177,7 @@ public partial class HistoryPage : UserControl
         Run(() =>
         {
             ClipService.CopyToClipboard(RequireSelected().Id);
-            ShowMessage("In die Zwischenablage kopiert.");
+            ShowMessage(T("In die Zwischenablage kopiert.", "Copied to the clipboard."));
             Copied?.Invoke(this, EventArgs.Empty);
         });
     }
@@ -338,44 +338,44 @@ public partial class HistoryPage : UserControl
     {
         if (entry.IsPinned)
         {
-            return "Angeheftet";
+            return T("Angeheftet", "Pinned");
         }
 
         var day = entry.CopiedDate.ToLocalTime().Date;
         var today = AppClock.Today;
         if (day >= today)
         {
-            return "Heute";
+            return T("Heute", "Today");
         }
 
         if (day == today.AddDays(-1))
         {
-            return "Gestern";
+            return T("Gestern", "Yesterday");
         }
 
         if (day > today.AddDays(-7))
         {
-            return "Diese Woche";
+            return T("Diese Woche", "This week");
         }
 
-        return day > today.AddDays(-31) ? "Dieser Monat" : "Älter";
+        return day > today.AddDays(-31) ? T("Dieser Monat", "This month") : T("Älter", "Older");
     }
 
     private void UpdateTexts(int count)
     {
         TitleText.Text = _query.Section switch
         {
-            ClipSection.Images => "Bilder",
-            ClipSection.Favorites => "Favoriten",
-            _ => "Verlauf",
+            ClipSection.Images => T("Bilder", "Images"),
+            ClipSection.Favorites => T("Favoriten", "Favorites"),
+            _ => T("Verlauf", "History"),
         };
 
         // A note (copied, deleted, an error) keeps its place until its time is up, also across the refresh it caused.
         if (!_isShowingMessage)
         {
-            var countText = count == 1 ? "1 Eintrag" : $"{count:N0} Einträge";
+            var countText = count == 1 ? T("1 Eintrag", "1 entry") : F("{0:N0} Einträge", "{0:N0} entries", count);
             SubtitleText.Text = _query.Search.Length > 0
-                ? $"{(count == 1 ? "1 Treffer" : $"{count:N0} Treffer")} für „{_query.Search}“"
+                ? (count == 1 ? F("1 Treffer für „{0}“", "1 result for “{0}”", _query.Search) : F("{0:N0} Treffer für „{1}“", "{0:N0} results for “{1}”", count, _query.Search))
                 : countText;
             SubtitleText.Use(TextBlock.ForegroundProperty, "Mat.TextMuted");
         }
@@ -392,10 +392,10 @@ public partial class HistoryPage : UserControl
         var hotkey = HotkeyService.Display(SettingsService.Get().Hotkey);
         (EmptyTitle.Text, EmptyText.Text, EmptyIcon.Icon) = _query switch
         {
-            { Search.Length: > 0 } => ($"Nichts gefunden für „{_query.Search}“", "Die Suche schaut in Texte, Links und den erkannten Text von Bildern.", "search"),
-            { Section: ClipSection.Favorites } => ("Noch keine Favoriten", "Markiere einen Eintrag mit dem Stern: Favoriten bleiben dauerhaft erhalten.", "star"),
-            { Section: ClipSection.Images } => ("Noch keine Bilder", "Kopierte Bilder und Screenshots erscheinen hier – ihr Text wird automatisch erkannt.", "image"),
-            _ => ("Noch nichts kopiert", $"Kopiere etwas – es erscheint sofort hier. Mit {hotkey} öffnest du ThixClip jederzeit.", "clipboard"),
+            { Search.Length: > 0 } => (F("Nichts gefunden für „{0}“", "Nothing found for “{0}”", _query.Search), T("Die Suche schaut in Texte, Links und den erkannten Text von Bildern.", "The search looks in texts, links and the recognized text of images."), "search"),
+            { Section: ClipSection.Favorites } => (T("Noch keine Favoriten", "No favorites yet"), T("Markiere einen Eintrag mit dem Stern: Favoriten bleiben dauerhaft erhalten.", "Mark an entry with the star: favorites are kept forever."), "star"),
+            { Section: ClipSection.Images } => (T("Noch keine Bilder", "No images yet"), T("Kopierte Bilder und Screenshots erscheinen hier – ihr Text wird automatisch erkannt.", "Copied images and screenshots appear here – their text is recognized automatically."), "image"),
+            _ => (T("Noch nichts kopiert", "Nothing copied yet"), F("Kopiere etwas – es erscheint sofort hier. Mit {0} öffnest du ThixClip jederzeit.", "Copy something – it appears here at once. Open ThixClip any time with {0}.", hotkey), "clipboard"),
         };
     }
 
@@ -444,7 +444,7 @@ public partial class HistoryPage : UserControl
         DetailScroller.ScrollToHome();
     }
 
-    private ClipRowViewModel RequireSelected() => Selected ?? throw new BusinessException("Bitte zuerst einen Eintrag auswählen.");
+    private ClipRowViewModel RequireSelected() => Selected ?? throw new BusinessException(T("Bitte zuerst einen Eintrag auswählen.", "Please choose an entry first."));
 
     private void BuildKeyHints()
     {
@@ -453,11 +453,11 @@ public partial class HistoryPage : UserControl
         KeyHints.Children.Clear();
         foreach (var (keys, text) in new[]
                  {
-                     ("↵", pastes ? "Einfügen" : "Kopieren"),
-                     ("↑ ↓", "Auswählen"),
-                     ($"{command} D", "Favorit"),
-                     ($"{command} P", "Anheften"),
-                     ("Esc", "Schließen"),
+                     ("↵", pastes ? T("Einfügen", "Paste") : T("Kopieren", "Copy")),
+                     ("↑ ↓", T("Auswählen", "Select")),
+                     ($"{command} D", T("Favorit", "Favorite")),
+                     ($"{command} P", T("Anheften", "Pin")),
+                     ("Esc", T("Schließen", "Close")),
                  })
         {
             KeyHints.Children.Add(new StackPanel
@@ -533,7 +533,7 @@ public partial class HistoryPage : UserControl
     private void OnCopyOcrClick(object? sender, RoutedEventArgs e) => Run(() =>
     {
         ClipService.CopyText(Selected?.OcrText ?? "");
-        ShowMessage("Erkannter Text kopiert.");
+        ShowMessage(T("Erkannter Text kopiert.", "Recognized text copied."));
     });
 
     /// <summary>
@@ -553,7 +553,7 @@ public partial class HistoryPage : UserControl
             var count = ClipService.ClearHistory(range);
             Refresh();
             SelectRow(0);
-            ShowMessage(count == 1 ? "1 Eintrag gelöscht." : $"{count:N0} Einträge gelöscht.");
+            ShowMessage(count == 1 ? T("1 Eintrag gelöscht.", "1 entry deleted.") : F("{0:N0} Einträge gelöscht.", "{0:N0} entries deleted.", count));
         });
     }
 

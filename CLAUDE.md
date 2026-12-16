@@ -12,7 +12,8 @@ module through the adapter `src/ThixClip.CloudModule`; MatCloud takes both as pa
 and images (with OCR), opens with a global shortcut (default `Ctrl+Shift+V` on Windows, `Ctrl+Option+V` on macOS, it takes
 precedence over other apps) and pastes the chosen entry into the app that was in front. **It must open instantly and be
 fully usable with the keyboard** (owner's requirement): the main window is built once and only shown/hidden, search
-filters in memory on every key. UI language German; code, comments and identifiers English. The mockup of the main
+filters in memory on every key. UI in **German and English** (MatDesign docs/LANGUAGES.md): the system decides, the setting
+Sprache/Language (Einstellungen › Allgemein) overrides it at the next start; code, comments and identifiers English. The mockup of the main
 window is `docs/mockups/hauptfenster.png`.
 
 Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of the sister project MatDesign:
@@ -48,7 +49,7 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 - **MatDesktop** (`src/ThixClip/MatDesktop/`, compiled into the app) is a COPY from MatDesign: never edit it here. Change it in
   MatDesign and copy it again there with `node tools/matdesktop-copy.js <path>/ThixClip/src/ThixClip`; the copy writes
   `matdesktop.version` (the hash of every file) and `UiTests.The_copy_of_MatDesktop_is_unchanged` holds the files to it. Its
-  README (MatDesign `src/MatDesktop/README.md`) lists the resource keys and control themes. The copy is MatDesktop 0.5.1.
+  README (MatDesign `src/MatDesktop/README.md`) lists the resource keys and control themes. The copy is MatDesktop 0.6.1.
   The menu of the program on macOS is MatDesktop's (`MatAppMenu.Install` in `App.Initialize`; no `UseMatAppMenu()`: the program's own
   `MacOSPlatformOptions` – no Dock icon – set `DisableDefaultApplicationMenuItems`, which the menu reads): "Über ThixClip" opens the main window on About,
   "Einstellungen …" (⌘,) on the settings, "ThixClip beenden" (⌘Q) ends it like the tray's "Beenden".
@@ -56,7 +57,7 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
   assemblies stay whole; about 38 MB). No `dynamic`, no built-in COM: COM goes through `[GeneratedComInterface]`
   (`Platform/Windows/ShellLink`). `ThixClip.exe --self-test <report>` checks the published program (JSON, SQLite, Skia,
   token store, OCR, COM, every window) in a temporary data folder; CI runs it after every Windows publish.
-- **Snapshots:** `dotnet run --project src/ThixClip -- --snapshot docs/images` (or `ThixClip.exe --snapshot <folder>`) draws
+- **Snapshots:** `dotnet run --project src/ThixClip -- --snapshot docs/images [--language en]` (or `ThixClip.exe --snapshot <folder>`; German without `--language`) draws
   the windows headless (Avalonia.Headless + Skia, fonts of the machine) into PNGs, light and dark, 1x, natural size:
   `setup-{welcome,options,progress,finish,update,uninstall}`, `main-{history,settings,cloud,cloud-code,about,folded,paused}`,
   `dialog-{pause,clear-history,viewer}`, `toast` (`-light`/`-dark`) and `tray-icon-{windows,macos}[-paused]` (64 px). Temporary data folder with `SampleHistory`, pinned
@@ -64,6 +65,16 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
   tray, hotkey, network or update check (the code of `main-cloud-code` is a fixed one). Same output every run; MatDesign shows them and the README uses them. `UiTests` runs
   it in-process. A new window or page: add it to `Snapshot.cs` (and `FileNames`), look at the pictures. Pictures for the
   README or MatDesign come from here only: the screenshots of the UI tests show the real computer name and today's date.
+- **Texts: German and English.** Every text a person reads is a pair, German first: `T("Speichern", "Save")` / `F("{0} Einträge", "{0} entries", n)` in
+  `src/ThixClip` (global static using of `MatDesktop.MatLanguage`), the same in `src/ThixClip.Core` (`CoreLanguage`), `{mat:T Speichern, Save}` in AXAML.
+  `App.ApplyLanguage` (in `App.Initialize`, from `AppSettings.Language`; `App.LanguageForTests` first) sets the cultures of the process; `Program.Main`
+  starts with `MatRestart.WaitForPrevious`; the row `MatLanguageRow` in Einstellungen › Allgemein saves the setting and offers the restart. Data stays as it
+  is: the entries of the history (what a person copied, `SampleHistory` too), the contract copy (its `ClearRanges.Text` is German: `ClearHistoryDialog`
+  shows a pair of its own), log lines, the problem reports (crash-/hang-*.txt), the stored shortcut (`Ctrl+Shift+V`; the parser still reads Strg/Umschalt,
+  the display follows the language). Dates a person reads follow the culture (`Ui.FormatTime`: German unchanged). The web side (`src/ThixClip.Web`) is
+  not part of this. Never change the German text of a pair without the tests (they read German: `GermanTexts` pins the words and the de-DE formats;
+  `THIXCLIP_TEST_SYSTEM_CULTURE=en-US` plays an English CI runner – run the tests once with it before a push); `LanguageTests` opens the history,
+  every tab of the settings, About, the dialogs and the setup in English and fails for a German word. The self test runs in German.
 - `scripts/package-macos.sh` builds `ThixClip.app` (Info.plist WITHOUT `LSUIElement` – the Dock follows "Anwendung ins Tray
   minimieren", TrayBehavior –, icns, ad-hoc signature), the update zip and the dmg.
 
@@ -156,7 +167,7 @@ src/ThixClip.Core     (no UI) models, business layer (static classes), infrastru
 src/ThixClip          (Avalonia app)
   Program / App       start-up: ProblemReports first, self test, Windows setup mode, single instance (MatSingleInstance), services, tray,
                       hotkey, prewarm, timers, TogglePauseAsync (the pause dialog for header, tray, settings, Ctrl/Cmd+Shift+P);
-                      Initialize installs MatDesktop's theme with ThixClip's accent (App.Accent, #C026D3) and the app icon of every window (MatThemeOptions.Icon), MatText in German
+                      Initialize applies the language (ApplyLanguage, Restart for the setting) and installs MatDesktop's theme with ThixClip's accent (App.Accent, #C026D3) and the app icon of every window (MatThemeOptions.Icon)
   MatDesktop/         COPY of MatDesign's desktop toolkit (never edited here, see Build / run / test): MatTheme, MatWindow, MatTitleBar, MatNav,
                       MatIcon, MatSettingRow/MatFormField, MatTray/MatTrayMenu/MatTrayIcons, MatNotification, MatSetupWindow, MatVersion ...
   TrayBehavior        "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray): Title / Description (Windows / macOS words, the same in

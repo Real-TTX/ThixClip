@@ -89,7 +89,7 @@ internal static class WindowsClipboard
     {
         if (!Open(WindowsKeyboardHook.ClipboardWindow))
         {
-            throw new IOException("Die Zwischenablage ist gerade von einem anderen Programm belegt.");
+            throw new IOException(T("Die Zwischenablage ist gerade von einem anderen Programm belegt.", "The clipboard is in use by another program right now."));
         }
 
         try
@@ -100,7 +100,7 @@ internal static class WindowsClipboard
                 var memory = Win32.GlobalAlloc(Win32.GmemMoveable, (UIntPtr)data.Length);
                 if (memory == IntPtr.Zero)
                 {
-                    throw new IOException("Kein Speicher für die Zwischenablage.");
+                    throw new IOException(T("Kein Speicher für die Zwischenablage.", "Not enough memory for the clipboard."));
                 }
 
                 var target = Win32.GlobalLock(memory);

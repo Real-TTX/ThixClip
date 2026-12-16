@@ -218,19 +218,19 @@ public static class ClipService
     {
         if (string.IsNullOrWhiteSpace(text))
         {
-            throw new BusinessException("Der Text darf nicht leer sein.", nameof(ClipEntry.Text));
+            throw new BusinessException(T("Der Text darf nicht leer sein.", "The text must not be empty."), nameof(ClipEntry.Text));
         }
 
         if (text.Length > ClipContract.MaxTextLength)
         {
-            throw new BusinessException("Der Text ist zu lang.", nameof(ClipEntry.Text));
+            throw new BusinessException(T("Der Text ist zu lang.", "The text is too long."), nameof(ClipEntry.Text));
         }
 
         return Change(id, entry =>
         {
             if (entry.IsImage)
             {
-                throw new BusinessException("Ein Bild hat keinen Text zum Bearbeiten.");
+                throw new BusinessException(T("Ein Bild hat keinen Text zum Bearbeiten.", "An image has no text to edit."));
             }
 
             return entry with { Text = text, Kind = IsLink(text) ? ClipKind.Link : ClipKind.Text, ContentHash = HashOf(Encoding.UTF8.GetBytes(text)) };
@@ -299,11 +299,11 @@ public static class ClipService
     /// <summary>Puts an entry on the system clipboard (it then moves to the top, like any copy).</summary>
     public static void CopyToClipboard(long id)
     {
-        var entry = Get(id) ?? throw new BusinessException("Den Eintrag gibt es nicht mehr.");
+        var entry = Get(id) ?? throw new BusinessException(T("Den Eintrag gibt es nicht mehr.", "This entry no longer exists."));
         if (entry.IsImage)
         {
             var png = entry.HasImage ? HistoryStore.ReadPng(id) : null;
-            NativeClipboard.WriteImage(png ?? throw new BusinessException("Das Bild wird noch aus der Cloud geladen."));
+            NativeClipboard.WriteImage(png ?? throw new BusinessException(T("Das Bild wird noch aus der Cloud geladen.", "The image is still loading from the cloud.")));
         }
         else
         {
@@ -331,7 +331,7 @@ public static class ClipService
     /// </summary>
     public static string? BrowserLink(long id)
     {
-        var entry = Get(id) ?? throw new BusinessException("Den Eintrag gibt es nicht mehr.");
+        var entry = Get(id) ?? throw new BusinessException(T("Den Eintrag gibt es nicht mehr.", "This entry no longer exists."));
         return entry.Kind == ClipKind.Link && Uri.TryCreate(entry.Text?.Trim(), UriKind.Absolute, out var uri) &&
                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
             ? uri.AbsoluteUri
@@ -341,13 +341,13 @@ public static class ClipService
     /// <summary>The whole image of an entry for the viewer.</summary>
     public static byte[] ReadImageToView(long id)
     {
-        var entry = Get(id) ?? throw new BusinessException("Den Eintrag gibt es nicht mehr.");
+        var entry = Get(id) ?? throw new BusinessException(T("Den Eintrag gibt es nicht mehr.", "This entry no longer exists."));
         if (!entry.IsImage)
         {
-            throw new BusinessException("Der Eintrag ist kein Bild.");
+            throw new BusinessException(T("Der Eintrag ist kein Bild.", "This entry is not an image."));
         }
 
-        return (entry.HasImage ? HistoryStore.ReadPng(id) : null) ?? throw new BusinessException("Das Bild wird noch aus der Cloud geladen.");
+        return (entry.HasImage ? HistoryStore.ReadPng(id) : null) ?? throw new BusinessException(T("Das Bild wird noch aus der Cloud geladen.", "The image is still loading from the cloud."));
     }
 
     public static byte[]? ReadThumbnail(long id) => HistoryStore.ReadThumbnail(id);
@@ -793,7 +793,7 @@ public static class ClipService
         ClipEntry changed;
         lock (Gate)
         {
-            var entry = Entries.GetValueOrDefault(id) ?? throw new BusinessException("Den Eintrag gibt es nicht mehr.");
+            var entry = Entries.GetValueOrDefault(id) ?? throw new BusinessException(T("Den Eintrag gibt es nicht mehr.", "This entry no longer exists."));
             changed = change(entry) with { UpdateDate = AppClock.UtcNow, SyncState = SyncState.Pending };
             Entries[id] = changed;
             HistoryStore.Update(changed);
@@ -806,7 +806,7 @@ public static class ClipService
 
     private static DateTimeOffset? StartOf(ClearRange range) => ClearRanges.IsValid(range)
         ? ClearRanges.Start(range, AppClock.UtcNow)
-        : throw new BusinessException("Diesen Zeitraum gibt es nicht.");
+        : throw new BusinessException(T("Diesen Zeitraum gibt es nicht.", "This time range does not exist."));
 
     private static bool IsCleared(ClipEntry entry, DateTimeOffset? start) => !entry.IsKeptForever && (start is null || entry.CopiedDate >= start);
 

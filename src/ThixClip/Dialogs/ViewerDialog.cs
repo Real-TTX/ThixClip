@@ -37,7 +37,7 @@ public sealed class ViewerDialog : MatWindow
     {
         _paste = paste;
         _copy = copy;
-        Title = row.IsImage ? "Bild ansehen" : row.IsLink ? "Link ansehen" : "Text ansehen";
+        Title = row.IsImage ? T("Bild ansehen", "View image") : row.IsLink ? T("Link ansehen", "View link") : T("Text ansehen", "View text");
         ShowInTaskbar = false;
         MinWidth = 420;
         MinHeight = 300;
@@ -53,7 +53,7 @@ public sealed class ViewerDialog : MatWindow
                 new TextBlock { Text = row.TypeText, FontSize = MatTokens.Type.FsLg, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center },
                 new TextBlock
                 {
-                    Text = $"{row.SizeText} · kopiert {row.CopiedText}",
+                    Text = F("{0} · kopiert {1}", "{0} · copied {1}", row.SizeText, row.CopiedText),
                     VerticalAlignment = VerticalAlignment.Center,
                 }.Use(TextBlock.ForegroundProperty, "Mat.TextMuted"),
             },
@@ -77,13 +77,13 @@ public sealed class ViewerDialog : MatWindow
         };
         frame.Use(Border.BorderBrushProperty, "Mat.Border").Use(Border.BackgroundProperty, "Mat.Surface2").Use(Border.CornerRadiusProperty, "Mat.RadiusLg");
 
-        var pasteButton = new Button { Content = new IconLabel { Icon = "paste", Text = "Einfügen" }, Theme = Ui.Theme("MatButton.Primary") };
+        var pasteButton = new Button { Content = new IconLabel { Icon = "paste", Text = T("Einfügen", "Paste") }, Theme = Ui.Theme("MatButton.Primary") };
         pasteButton.Click += (_, _) => Paste();
-        ToolTip.SetTip(pasteButton, "In die vorherige App einfügen (Enter)");
+        ToolTip.SetTip(pasteButton, T("In die vorherige App einfügen (Enter)", "Paste into the previous app (Enter)"));
 
-        var copyButton = new Button { Content = new IconLabel { Icon = "copy", Text = "Kopieren" } };
+        var copyButton = new Button { Content = new IconLabel { Icon = "copy", Text = T("Kopieren", "Copy") } };
         copyButton.Click += (_, _) => Copy();
-        ToolTip.SetTip(copyButton, $"In die Zwischenablage kopieren ({Ui.CommandKey.Name}+C)");
+        ToolTip.SetTip(copyButton, F("In die Zwischenablage kopieren ({0}+C)", "Copy to the clipboard ({0}+C)", Ui.CommandKey.Name));
 
         var actions = new ActionBar { Children = { pasteButton, copyButton } };
 
@@ -100,7 +100,7 @@ public sealed class ViewerDialog : MatWindow
             _zoomLabel = new IconLabel();
             var zoom = new Button { Content = _zoomLabel };
             zoom.Click += (_, _) => ToggleZoom();
-            ToolTip.SetTip(zoom, "Einpassen / Originalgröße (Leertaste oder Doppelklick)");
+            ToolTip.SetTip(zoom, T("Einpassen / Originalgröße (Leertaste oder Doppelklick)", "Fit / Original size (Space or double-click)"));
             actions.Children.Add(zoom);
             LoadImage(row.Id);
         }
@@ -119,7 +119,7 @@ public sealed class ViewerDialog : MatWindow
 
             if (ClipService.BrowserLink(row.Id) is { } link)
             {
-                var browser = new Button { Content = new IconLabel { Icon = "external", Text = "Im Browser öffnen" } };
+                var browser = new Button { Content = new IconLabel { Icon = "external", Text = T("Im Browser öffnen", "Open in browser") } };
                 browser.Click += (_, _) =>
                 {
                     Ui.OpenExternal(link);
@@ -129,7 +129,7 @@ public sealed class ViewerDialog : MatWindow
             }
         }
 
-        var close = new Button { Content = new IconLabel { Icon = "x", Text = "Schließen" }, IsCancel = true };
+        var close = new Button { Content = new IconLabel { Icon = "x", Text = T("Schließen", "Close") }, IsCancel = true };
         close.Click += (_, _) => Close();
         ActionBar.SetSeparated(close, true);
         actions.Children.Add(close);
@@ -199,7 +199,7 @@ public sealed class ViewerDialog : MatWindow
         _image.HorizontalAlignment = HorizontalAlignment.Center;
         _image.VerticalAlignment = VerticalAlignment.Center;
         _zoomLabel.Icon = _actualSize ? "zoom-out" : "zoom-in"; // the sprite's zoom: in to the original size, out to fit
-        _zoomLabel.Text = _actualSize ? "Einpassen" : "Originalgröße";
+        _zoomLabel.Text = _actualSize ? T("Einpassen", "Fit") : T("Originalgröße", "Original size");
     }
 
     private void LoadImage(long id)
