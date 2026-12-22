@@ -15,6 +15,7 @@ fully usable with the keyboard** (owner's requirement): the main window is built
 filters in memory on every key. UI in **German and English** (MatDesign docs/LANGUAGES.md): the system decides, the setting
 Sprache/Language (Einstellungen › Allgemein) overrides it at the next start; code, comments and identifiers English. The mockup of the main
 window is `docs/mockups/hauptfenster.png`.
+The sign-in at MatCloud starts with `https://matcloud.info` (`SyncService.DefaultServerUrl`) while no cloud was used yet; the address used before stays, also after signing out.
 
 Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of the sister project MatDesign:
 Fluent in the colours of the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite), SkiaSharp.

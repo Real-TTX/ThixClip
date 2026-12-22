@@ -30,6 +30,9 @@ public sealed record SyncStatus(CloudState State, string Message, DateTimeOffset
 /// </summary>
 public static class SyncService
 {
+    /// <summary>The cloud a sign-in starts with while none was used yet; a MatCloud of one's own is typed over it.</summary>
+    public const string DefaultServerUrl = "https://matcloud.info";
+
     private const int LongPollSeconds = 25;
     private const int ImageDownloadsPerRound = 20;
     private static string NotConnected => T("Nicht verbunden", "Not connected");
@@ -291,7 +294,7 @@ public static class SyncService
         }
         catch (UriFormatException)
         {
-            throw new BusinessException(T("Das ist keine gültige Adresse (z. B. https://cloud.example.com).", "This is not a valid address (for example https://cloud.example.com)."), nameof(CloudSettings.ServerUrl));
+            throw new BusinessException(T("Das ist keine gültige Adresse (z. B. https://matcloud.info).", "This is not a valid address (for example https://matcloud.info)."), nameof(CloudSettings.ServerUrl));
         }
     }
 
