@@ -50,7 +50,7 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 - **MatDesktop** (`src/ThixClip/MatDesktop/`, compiled into the app) is a COPY from MatDesign: never edit it here. Change it in
   MatDesign and copy it again there with `node tools/matdesktop-copy.js <path>/ThixClip/src/ThixClip`; the copy writes
   `matdesktop.version` (the hash of every file) and `UiTests.The_copy_of_MatDesktop_is_unchanged` holds the files to it. Its
-  README (MatDesign `src/MatDesktop/README.md`) lists the resource keys and control themes. The copy is MatDesktop 0.6.2.
+  README (MatDesign `src/MatDesktop/README.md`) lists the resource keys and control themes. The copy is MatDesktop 0.6.3.
   The menu of the program on macOS is MatDesktop's (`MatAppMenu.Install` in `App.Initialize`; no `UseMatAppMenu()`: the program's own
   `MacOSPlatformOptions` – no Dock icon – set `DisableDefaultApplicationMenuItems`, which the menu reads): "Über ThixClip" opens the main window on About,
   "Einstellungen …" (⌘,) on the settings, "ThixClip beenden" (⌘Q) ends it like the tray's "Beenden".
