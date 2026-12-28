@@ -358,7 +358,7 @@ public static class UpdateService
     {
         var before = Http;
         Http = new HttpClient(handler);
-        return new HttpRestore(before);
+        return new HttpRestore(before, LastCheck, LastResult);
     }
 
     /// <summary>Tests see which package would start instead of starting it, and say whether ThixClip may replace itself; disposing restores both.</summary>
@@ -378,9 +378,10 @@ public static class UpdateService
         public void Dispose() => (_startInstaller, _canReplaceProgram) = (StartInstallerAsync, CanReplaceProgram);
     }
 
-    private sealed class HttpRestore(HttpClient before) : IDisposable
+    /// <summary>Also what the last check found: the pages show it, and the next test would see an update that does not exist.</summary>
+    private sealed class HttpRestore(HttpClient before, DateTimeOffset? lastCheck, UpdateCheckResult? lastResult) : IDisposable
     {
-        public void Dispose() => Http = before;
+        public void Dispose() => (Http, LastCheck, LastResult) = (before, lastCheck, lastResult);
     }
 
     internal static bool IsSafeFileName(string fileName) =>
