@@ -2,7 +2,7 @@
 
 # ThixClip
 
-**Der Zwischenablage-Verlauf für Windows und macOS** – schnell, komplett per Tastatur bedienbar und auf Wunsch über
+**Der Zwischenablage-Verlauf für Windows, macOS und Linux** – schnell, komplett per Tastatur bedienbar und auf Wunsch über
 **MatCloud** auf allen deinen Computern gleich (auch im Browser).
 
 - **Tastenkürzel**: `Strg + Umschalt + V` (Windows) bzw. `⌃⌥V` (macOS) öffnet ThixClip aus jeder App – es hat Vorrang vor
@@ -113,6 +113,8 @@ Port 4950; Installation dort beschrieben). In ThixClip unter Einstellungen › C
 oder über MatIdentity), prüfen, dass derselbe Code dasteht, und bestätigen. Für lokale Konten geht es auch
 **„Mit Benutzername und Passwort“** – das Passwort wird nur für die Anmeldung verwendet. Das Gerät bekommt so oder so ein
 eigenes Token (in der MatCloud unter den Geräten entziehbar). Die Speicherdauer gilt für das ganze Konto.
+
+- **Linux** (x64): `ThixClip-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder. Volle Funktion in einer X11-Sitzung, unter Wayland eingeschränkt.
 
 ## Versionen, Kanäle, Updates
 
