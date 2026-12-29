@@ -11,7 +11,10 @@ internal static class NativeClipboard
 {
     private static IClipboardBackend? _testBackend;
 
-    public static bool IsSupported => _testBackend is not null || OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || (OperatingSystem.IsLinux() && LinuxDesk.IsThere);
+    public static bool IsSupported => _testBackend is not null || OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || (OperatingSystem.IsLinux() && (IsWayland || LinuxDesk.IsThere));
+
+    /// <summary>Linux: the desktop has the Wayland interface for clipboard managers; else it goes through X11.</summary>
+    private static bool IsWayland => LinuxClipboard.IsThere;
 
     public static long ChangeCount
     {
@@ -27,7 +30,7 @@ internal static class NativeClipboard
                 return WindowsClipboard.ChangeCount;
             }
 
-            return OperatingSystem.IsMacOS() ? MacClipboard.ChangeCount : OperatingSystem.IsLinux() ? LinuxDesk.Changes : 0;
+            return OperatingSystem.IsMacOS() ? MacClipboard.ChangeCount : OperatingSystem.IsLinux() ? IsWayland ? LinuxClipboard.Changes : LinuxDesk.Changes : 0;
         }
     }
 
@@ -45,7 +48,7 @@ internal static class NativeClipboard
 
         if (OperatingSystem.IsLinux())
         {
-            var clip = LinuxDesk.Read(includeImages);
+            var clip = IsWayland ? LinuxClipboard.Read(includeImages) : LinuxDesk.Read(includeImages);
             return new ClipboardSnapshot(clip.Text, clip.Png, false, clip.IsSecret);
         }
 
@@ -68,7 +71,7 @@ internal static class NativeClipboard
         }
         else if (OperatingSystem.IsLinux())
         {
-            LinuxDesk.Write(text, null);
+            WriteLinux(text, null);
         }
     }
 
@@ -88,7 +91,19 @@ internal static class NativeClipboard
         }
         else if (OperatingSystem.IsLinux())
         {
-            LinuxDesk.Write(null, png);
+            WriteLinux(null, png);
+        }
+    }
+
+    private static void WriteLinux(string? text, byte[]? png)
+    {
+        if (IsWayland)
+        {
+            LinuxClipboard.Write(text, png);
+        }
+        else
+        {
+            LinuxDesk.Write(text, png);
         }
     }
 

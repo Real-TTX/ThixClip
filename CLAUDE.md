@@ -9,7 +9,7 @@ repository `../MatCloud`, Docker, port **4950**) keeps the history the same on e
 side – the history in the browser, the sync API of the devices, its tables – lives HERE (`src/ThixClip.Web`) and is MatCloud's
 module through the adapter `src/ThixClip.CloudModule`; MatCloud takes both as packages by version and holds no code of ThixClip
 (MatDesign `docs/PRODUCT-MODULES.md`; see "The web side" below). The desktop app records text, links
-and images (with OCR), opens with a global shortcut (default `Ctrl+Shift+V` on Windows, `Ctrl+Option+V` on macOS, it takes
+and images (with OCR), opens with a global shortcut (default `Ctrl+Shift+V` on Windows, `Ctrl+Option+V` on macOS, `Ctrl+Alt+V` on Linux, it takes
 precedence over other apps) and pastes the chosen entry into the app that was in front. **It must open instantly and be
 fully usable with the keyboard** (owner's requirement): the main window is built once and only shown/hidden, search
 filters in memory on every key. UI in **German and English** (MatDesign docs/LANGUAGES.md): the system decides, the setting
@@ -50,7 +50,7 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
 - **MatDesktop** (`src/ThixClip/MatDesktop/`, compiled into the app) is a COPY from MatDesign: never edit it here. Change it in
   MatDesign and copy it again there with `node tools/matdesktop-copy.js <path>/ThixClip/src/ThixClip`; the copy writes
   `matdesktop.version` (the hash of every file) and `UiTests.The_copy_of_MatDesktop_is_unchanged` holds the files to it. Its
-  README (MatDesign `src/MatDesktop/README.md`) lists the resource keys and control themes. The copy is MatDesktop 0.6.4.
+  README (MatDesign `src/MatDesktop/README.md`) lists the resource keys and control themes. The copy is MatDesktop 0.6.8.
   The menu of the program on macOS is MatDesktop's (`MatAppMenu.Install` in `App.Initialize`; no `UseMatAppMenu()`: the program's own
   `MacOSPlatformOptions` – no Dock icon – set `DisableDefaultApplicationMenuItems`, which the menu reads): "Über ThixClip" opens the main window on About,
   "Einstellungen …" (⌘,) on the settings, "ThixClip beenden" (⌘Q) ends it like the tray's "Beenden".
@@ -80,8 +80,13 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
   minimieren", TrayBehavior –, icns, ad-hoc signature), the update zip and the dmg.
 - **Linux** (x86-64): `scripts/package-linux.sh` builds `ThixClip-linux-x64.tar.gz` with its `install.sh` (no root,
   `~/.local/opt/ThixClip`; the app's own values in `scripts/linux-app.conf`), `scripts/smoke-linux.sh` installs and starts it on
-  an empty desktop in the CI job `linux`. The global shortcut and the direct paste need an X11 session (`LinuxDesk`): Wayland lets
-  no program do that. The three scripts and `LinuxApp.cs`, `LinuxDesk.cs` are COPIES from MatLauncher (`tools/linux`; package,
+  an empty desktop in the CI job `linux`. In an X11 session `LinuxDesk` does the global shortcut, the clipboard and the
+  direct paste. Under Wayland the desktop keeps the shortcut (`LinuxShortcut`, the portal GlobalShortcuts; `AppSettings.DesktopShortcut` = its id, the keys
+  the person chose there, whether they refused; it asks once per id, a new id only after a change in the settings; without the portal the settings name the
+  path to give a shortcut in the desktop, `HotkeyService.CanChoose`), the clipboard goes through its interface for clipboard managers (`LinuxClipboard`:
+  Plasma, Sway, Hyprland, COSMIC – there X11 shows a copy only to the program in front; GNOME has no such interface and passes every copy on to X11), and a
+  direct paste is not possible: the entry is copied. `LinuxClipboardTests` run against a Sway without a screen (CI step "Clipboard under Wayland").
+  The three scripts and `LinuxApp.cs`, `LinuxDesk.cs`, `LinuxShortcut.cs`, `LinuxClipboard.cs` are COPIES from MatLauncher (`tools/linux`; package,
   places and limits: its docs/LINUX.md): never edit them here, change them there and run `node tools/linux/copy.mjs ../ThixClip`.
 
 ## The web side (MatCloud's module)

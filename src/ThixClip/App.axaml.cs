@@ -132,7 +132,7 @@ public partial class App : Application
         // "Anwendung ins Tray minimieren": the icon only while it is on (Einstellungen › Allgemein changes it at once)
         TrayBehavior.ApplyTrayIcon();
         SettingsService.Changed += (_, _) => Ui.Post(TrayBehavior.ApplyTrayIcon);
-        RegisterHotkey();
+        var hotkey = RegisterHotkeyAsync();
 
         ClipboardMonitor.Start();
         OcrService.Start();
@@ -146,6 +146,7 @@ public partial class App : Application
         if (!startHidden)
         {
             _mainWindow.ShowFromTray(rememberForeground: false);
+            _ = ShowAfterQuestionAsync(hotkey);
         }
         else
         {
@@ -202,8 +203,19 @@ public partial class App : Application
         };
     }
 
-    /// <summary>Registers the global shortcut of the settings (again after a change).</summary>
-    public bool RegisterHotkey() => HotkeyService.Apply(SettingsService.Get().Hotkey, OnHotkeyPressed);
+    /// <summary>Registers the global shortcut of the settings (again after a change: <paramref name="isChoice"/>); done at once, except where a desktop of Linux asks the person first.</summary>
+    public Task<bool> RegisterHotkeyAsync(bool isChoice = false) => HotkeyService.ApplyAsync(SettingsService.Get().Hotkey, OnHotkeyPressed, isChoice);
+
+    /// <summary>The desktop of Linux asked about the shortcut and its question hid the window: it comes back.</summary>
+    private async Task ShowAfterQuestionAsync(Task<bool> registration)
+    {
+        var before = SettingsService.Get().DesktopShortcut?.Id;
+        await registration;
+        if (!_isExiting && SettingsService.Get().DesktopShortcut?.Id != before)
+        {
+            _mainWindow?.ShowFromTray(rememberForeground: false);
+        }
+    }
 
     /// <summary>
     /// The shortcut: remember the app in front right now (the window is not up yet), then show or hide ThixClip. On

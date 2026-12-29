@@ -25,6 +25,11 @@ public static class ClipboardMonitor
             return;
         }
 
+        if (OperatingSystem.IsLinux())
+        {
+            Log.Info(LinuxClipboard.IsThere ? "Clipboard: the desktop's interface for clipboard managers" : "Clipboard: X11");
+        }
+
         _running = true;
         _thread = new Thread(Run) { IsBackground = true, Name = "ThixClip clipboard monitor", Priority = ThreadPriority.BelowNormal };
         _thread.Start();

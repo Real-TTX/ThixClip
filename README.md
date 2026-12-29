@@ -5,7 +5,7 @@
 **Der Zwischenablage-Verlauf für Windows, macOS und Linux** – schnell, komplett per Tastatur bedienbar und auf Wunsch über
 **MatCloud** auf allen deinen Computern gleich (auch im Browser).
 
-- **Tastenkürzel**: `Strg + Umschalt + V` (Windows) bzw. `⌃⌥V` (macOS) öffnet ThixClip aus jeder App – es hat Vorrang vor
+- **Tastenkürzel**: `Strg + Umschalt + V` (Windows), `⌃⌥V` (macOS) bzw. `Strg + Alt + V` (Linux) öffnet ThixClip aus jeder App – es hat Vorrang vor
   gleichen Kürzeln anderer Programme und ist in den Einstellungen änderbar.
 - **Sofort da**: das Fenster wird beim Start einmal gebaut und danach nur noch ein- und ausgeblendet; die Suche läuft
   im Speicher bei jedem Tastendruck.
@@ -51,7 +51,7 @@
 
 | Taste | Wirkung |
 |---|---|
-| `Strg + Umschalt + V` / `⌃⌥V` | ThixClip öffnen / schließen (global, einstellbar) |
+| `Strg + Umschalt + V` / `⌃⌥V` / unter Linux `Strg + Alt + V` | ThixClip öffnen / schließen (global, einstellbar) |
 | tippen | suchen (Text, Links, erkannter Text in Bildern) |
 | `↑` `↓` `Bild↑` `Bild↓`, `Strg/⌘ + Pos1/Ende` | Eintrag wählen |
 | `Enter` / Doppelklick | in die vorherige App **einfügen** (oder nur kopieren, siehe Einstellungen) |
@@ -114,7 +114,7 @@ oder über MatIdentity), prüfen, dass derselbe Code dasteht, und bestätigen. F
 **„Mit Benutzername und Passwort“** – das Passwort wird nur für die Anmeldung verwendet. Das Gerät bekommt so oder so ein
 eigenes Token (in der MatCloud unter den Geräten entziehbar). Die Speicherdauer gilt für das ganze Konto.
 
-- **Linux** (x64): `ThixClip-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder. Volle Funktion in einer X11-Sitzung, unter Wayland eingeschränkt.
+- **Linux** (x64): `ThixClip-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder. Unter Wayland hält der Desktop das Tastenkürzel: Er fragt beim ersten Start einmal danach (GNOME ab 48, KDE Plasma); auf anderen Desktops legst du es in deren Einstellungen an. In die vorherige App einfügen kann ThixClip nur in einer X11-Sitzung, unter Wayland kopiert es den Eintrag.
 
 ## Versionen, Kanäle, Updates
 

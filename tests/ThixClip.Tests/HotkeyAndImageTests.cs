@@ -34,10 +34,28 @@ public sealed class HotkeyTests
         Assert.Equal(hotkey, HotkeyService.Parse(HotkeyService.Format(hotkey)));
     }
 
+    [Theory]
+    [InlineData("Press <Control>space", "Ctrl+Space")] // GNOME
+    [InlineData("Press <Control><Alt>v", "Ctrl+Alt+V")]
+    [InlineData("Press <Shift><Control>F5", "Ctrl+Shift+F5")]
+    [InlineData("Ctrl+Alt+V", "Ctrl+Alt+V")] // Plasma
+    [InlineData("Strg+Umschalt+F5", "Ctrl+Shift+F5")]
+    [InlineData("Press a or something else", null)]
+    [InlineData("", null)]
+    public void A_desktop_of_Linux_names_its_shortcut_in_its_own_words(string words, string? keys) =>
+        Assert.Equal(keys, HotkeyService.FromDesktop(words) is { } hotkey ? HotkeyService.Format(hotkey) : null);
+
+    [Theory]
+    [InlineData("Ctrl+Space", "CTRL+space")]
+    [InlineData("Ctrl+Alt+V", "CTRL+ALT+v")]
+    [InlineData("Ctrl+Shift+F5", "CTRL+SHIFT+F5")]
+    [InlineData("Ctrl+Win+1", "CTRL+LOGO+1")]
+    public void It_is_asked_for_a_shortcut_in_the_words_of_the_portal(string text, string keys) => Assert.Equal(keys, HotkeyService.DesktopKeys(HotkeyService.Parse(text)!));
+
     [Fact]
-    public void The_default_is_ctrl_shift_v_on_windows_and_ctrl_option_v_on_macos()
+    public void The_default_is_ctrl_shift_v_on_windows_and_ctrl_alt_v_elsewhere()
     {
-        var expected = OperatingSystem.IsMacOS() ? "Ctrl+Alt+V" : "Ctrl+Shift+V";
+        var expected = OperatingSystem.IsWindows() ? "Ctrl+Shift+V" : "Ctrl+Alt+V";
         Assert.Equal(expected, HotkeyService.DefaultHotkey);
         if (OperatingSystem.IsWindows())
         {

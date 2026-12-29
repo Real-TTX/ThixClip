@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using MatDesktop;
 
 namespace ThixClip;
 
@@ -42,6 +43,7 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            .UseMatFonts()
             // "Anwendung ins Tray minimieren" on: a clipboard tool lives in the menu bar, the window comes and goes with the shortcut and the
             // Dock shows it only while the window was opened from the menu bar (TrayBehavior); off: an ordinary app in the Dock;
             // the menu of the program has its own items in German (ausblenden, beenden …: MatAppMenu reads DisableDefaultApplicationMenuItems; no

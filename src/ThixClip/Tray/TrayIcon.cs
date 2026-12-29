@@ -104,8 +104,8 @@ internal sealed class TrayIcon : IDisposable
     {
         var settings = SettingsService.Get();
         _menu.State = State;
-        _menu.OpenShortcut = settings.Hotkey; // at the right of "ThixClip öffnen" (DESK-07)
-        _menu.TooltipText = F("Öffnen mit {0}", "Open with {0}", HotkeyService.Display(settings.Hotkey));
+        _menu.OpenShortcut = HotkeyService.IsMissing ? null : settings.Hotkey; // at the right of "ThixClip öffnen" (DESK-07)
+        _menu.TooltipText = HotkeyService.IsMissing ? null : F("Öffnen mit {0}", "Open with {0}", HotkeyService.Display(settings.Hotkey));
         _menu.InstallUpdate = _updateAvailable ? () => _app.ShowMainWindow(window => window.ShowSettings(Pages.SettingsPage.UpdatesTab)) : null;
         _menu.ClearOwn();
 

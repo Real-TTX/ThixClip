@@ -395,7 +395,9 @@ public partial class HistoryPage : UserControl
             { Search.Length: > 0 } => (F("Nichts gefunden für „{0}“", "Nothing found for “{0}”", _query.Search), T("Die Suche schaut in Texte, Links und den erkannten Text von Bildern.", "The search looks in texts, links and the recognized text of images."), "search"),
             { Section: ClipSection.Favorites } => (T("Noch keine Favoriten", "No favorites yet"), T("Markiere einen Eintrag mit dem Stern: Favoriten bleiben dauerhaft erhalten.", "Mark an entry with the star: favorites are kept forever."), "star"),
             { Section: ClipSection.Images } => (T("Noch keine Bilder", "No images yet"), T("Kopierte Bilder und Screenshots erscheinen hier – ihr Text wird automatisch erkannt.", "Copied images and screenshots appear here – their text is recognized automatically."), "image"),
-            _ => (T("Noch nichts kopiert", "Nothing copied yet"), F("Kopiere etwas – es erscheint sofort hier. Mit {0} öffnest du ThixClip jederzeit.", "Copy something – it appears here at once. Open ThixClip any time with {0}.", hotkey), "clipboard"),
+            _ => (T("Noch nichts kopiert", "Nothing copied yet"), HotkeyService.IsMissing
+                ? T("Kopiere etwas – es erscheint sofort hier.", "Copy something – it appears here at once.")
+                : F("Kopiere etwas – es erscheint sofort hier. Mit {0} öffnest du ThixClip jederzeit.", "Copy something – it appears here at once. Open ThixClip any time with {0}.", hotkey), "clipboard"),
         };
     }
 

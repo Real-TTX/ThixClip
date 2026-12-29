@@ -31,6 +31,14 @@ public sealed class ClipServiceTests : IDisposable
     }
 
     [Fact]
+    public void A_shortcut_chosen_at_the_desktop_of_Linux_does_not_stand_in_the_way_of_the_other_settings()
+    {
+        SettingsService.SetDesktopShortcut("Ctrl+Space", new DesktopShortcut("open-1", "Ctrl+Space", IsRefused: false));
+        Assert.Equal("Ctrl+Space", SettingsService.Update(settings => settings with { RecordImages = false }).Hotkey);
+        Assert.Throws<BusinessException>(() => SettingsService.SetHotkey("Ctrl+V")); // the own rule for the own field
+    }
+
+    [Fact]
     public void The_same_content_twice_is_one_entry_moved_to_the_top()
     {
         var first = ClipService.CaptureText("eins")!;

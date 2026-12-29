@@ -35,6 +35,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <!-- Linux: D-Bus, the way to the desktop (LinuxShortcut); the version Avalonia brings along -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
   </ItemGroup>
 

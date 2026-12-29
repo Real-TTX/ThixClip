@@ -15,6 +15,9 @@ public sealed record AppSettings
     /// <summary>The global shortcut that opens ThixClip, e.g. "Ctrl+Shift+V" (Windows) or "Ctrl+Alt+V" (macOS).</summary>
     public string Hotkey { get; init; } = Business.HotkeyService.DefaultHotkey;
 
+    /// <summary>Linux under Wayland: what the desktop answered for <see cref="Hotkey"/> (null: not asked yet, or it keeps no shortcuts).</summary>
+    public DesktopShortcut? DesktopShortcut { get; init; }
+
     /// <summary>Choosing an entry pastes it into the app that was in front (otherwise it is only copied).</summary>
     public bool PasteOnSelect { get; init; } = true;
 

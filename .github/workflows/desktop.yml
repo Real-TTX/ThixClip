@@ -230,6 +230,21 @@ jobs:
         env:
           THIXCLIP_SCREENSHOTS: ${{ github.workspace }}/screenshots
 
+      # a real Wayland desktop that needs no screen (Sway), wl-copy and wl-paste are the other program
+      - name: Clipboard under Wayland
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends sway wl-clipboard > /dev/null
+          export XDG_RUNTIME_DIR="$(mktemp -d)" WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
+          sway -c /dev/null > sway.txt 2>&1 &
+          for _ in $(seq 60); do [ ! -S "$XDG_RUNTIME_DIR/wayland-1" ] || break; sleep 0.2; done
+          [ -S "$XDG_RUNTIME_DIR/wayland-1" ] || { cat sway.txt; exit 1; }
+          WAYLAND_DISPLAY=wayland-1 THIXCLIP_WAYLAND_TEST=1 dotnet test tests/ThixClip.Tests/ThixClip.Tests.csproj -c Release --no-build --logger GitHubActions --filter LinuxClipboardTests
+
       - name: Publish and package (x64)
         if: ${{ !cancelled() }}
         shell: bash
@@ -241,7 +256,7 @@ jobs:
       # installs the package in an empty home folder, starts the app on a virtual screen and removes it again
       - name: Install, start and remove
         if: ${{ !cancelled() }}
-        timeout-minutes: 5
+        timeout-minutes: 15
         shell: bash
         run: |
           set -euo pipefail

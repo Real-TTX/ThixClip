@@ -334,14 +334,23 @@ public partial class MainWindow : MatWindow
         }
 
         // A popup of this window (combo box, tool tip) does not count; give the system a moment to settle.
-        Dispatcher.UIThread.Post(() =>
+        if (OperatingSystem.IsLinux())
+        {
+            // X11 tells late who has the keyboard, and the window may have it back already: only one that stays without it hides
+            DispatcherTimer.RunOnce(HideIfLeft, TimeSpan.FromMilliseconds(250));
+            return;
+        }
+
+        Dispatcher.UIThread.Post(HideIfLeft, DispatcherPriority.Background);
+
+        void HideIfLeft()
         {
             if (!IsActive && IsVisible && OwnedWindows.Count == 0)
             {
                 Hide();
                 TrayBehavior.ApplyDock(windowShown: false);
             }
-        }, DispatcherPriority.Background);
+        }
     }
 
     /// <summary>Copies the entry, hides ThixClip and pastes it into the app that was in front.</summary>
@@ -625,7 +634,8 @@ public partial class MainWindow : MatWindow
             : settings.Cloud.IsConnected
                 ? T("Gilt für alle Geräte des Cloud-Kontos. Favoriten und angeheftete Einträge bleiben immer.", "Applies to every device of the cloud account. Favorites and pinned entries are always kept.")
                 : T("Favoriten und angeheftete Einträge bleiben immer.", "Favorites and pinned entries are always kept.");
-        HotkeyCaps.Keys = settings.Hotkey;
+        HotkeyCaps.Keys = HotkeyService.Shown(settings);
+        HotkeyBadge.IsVisible = HotkeyCaps.Keys.Length > 0;
         RefreshCloudStatus();
     }
 
