@@ -4,7 +4,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What ThixClip is
 
-A clipboard history for **Windows and macOS** (desktop app, tray / menu bar). **MatCloud** (the cloud of all Thix apps, the sibling
+A clipboard history for **Windows, macOS and Linux** (desktop app, tray / menu bar). **MatCloud** (the cloud of all Thix apps, the sibling
 repository `../MatCloud`, Docker, port **4950**) keeps the history the same on every device and in the browser. ThixClip's web
 side – the history in the browser, the sync API of the devices, its tables – lives HERE (`src/ThixClip.Web`) and is MatCloud's
 module through the adapter `src/ThixClip.CloudModule`; MatCloud takes both as packages by version and holds no code of ThixClip
@@ -78,6 +78,11 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
   every tab of the settings, About, the dialogs and the setup in English and fails for a German word. The self test runs in German.
 - `scripts/package-macos.sh` builds `ThixClip.app` (Info.plist WITHOUT `LSUIElement` – the Dock follows "Anwendung ins Tray
   minimieren", TrayBehavior –, icns, ad-hoc signature), the update zip and the dmg.
+- **Linux** (x86-64): `scripts/package-linux.sh` builds `ThixClip-linux-x64.tar.gz` with its `install.sh` (no root,
+  `~/.local/opt/ThixClip`; the app's own values in `scripts/linux-app.conf`), `scripts/smoke-linux.sh` installs and starts it on
+  an empty desktop in the CI job `linux`. The global shortcut and the direct paste need an X11 session (`LinuxDesk`): Wayland lets
+  no program do that. The three scripts and `LinuxApp.cs`, `LinuxDesk.cs` are COPIES from MatLauncher (`tools/linux`; package,
+  places and limits: its docs/LINUX.md): never edit them here, change them there and run `node tools/linux/copy.mjs ../ThixClip`.
 
 ## The web side (MatCloud's module)
 
@@ -249,6 +254,6 @@ tests/ThixClip.Web.Tests  the tests of the web side (see "The web side")
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no
   other names, no "generated with" lines.**
 - `.github/workflows/desktop.yml`: Windows (test, publish win-x64 single file = `ThixClipSetup.exe`), macOS (test, publish
-  osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), publish (manifest `thixclip-update.json`, rolling releases
+  osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), Linux (test, publish linux-x64, `package-linux.sh` → tar.gz, `smoke-linux.sh`), publish (manifest `thixclip-update.json`, rolling releases
   `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
 - The server, its image and its compose files are MatCloud's (`../MatCloud`); this repository builds the desktop app (`desktop.yml`) and the packages of the web side (`module.yml`).
