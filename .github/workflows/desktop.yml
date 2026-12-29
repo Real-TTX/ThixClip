@@ -370,3 +370,4 @@ jobs:
           for arch in arm64 x64; do cp "ThixClip-macOS-${arch}.dmg" "ThixClip-${version}-macOS-${arch}.dmg"; done
           gh release create "v${version}" --target "$GITHUB_SHA" --title "ThixClip ${version}" --generate-notes \
             "ThixClipSetup-${version}.exe" "ThixClip-${version}-macOS-arm64.dmg" "ThixClip-${version}-macOS-x64.dmg"
+          gh release upload "v${version}" *-linux-x64.tar.gz
