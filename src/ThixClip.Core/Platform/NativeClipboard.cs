@@ -4,14 +4,14 @@ using ThixClip.Core.Platform.Windows;
 namespace ThixClip.Core.Platform;
 
 /// <summary>
-/// The system clipboard, the same on Windows and macOS: a change counter (cheap to poll), reading a snapshot and
+/// The system clipboard, the same on Windows, macOS and Linux: a change counter (cheap to poll), reading a snapshot and
 /// writing text or an image. Tests replace it with <see cref="UseForTests"/>.
 /// </summary>
 internal static class NativeClipboard
 {
     private static IClipboardBackend? _testBackend;
 
-    public static bool IsSupported => _testBackend is not null || OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
+    public static bool IsSupported => _testBackend is not null || OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || (OperatingSystem.IsLinux() && LinuxDesk.IsThere);
 
     public static long ChangeCount
     {
@@ -27,7 +27,7 @@ internal static class NativeClipboard
                 return WindowsClipboard.ChangeCount;
             }
 
-            return OperatingSystem.IsMacOS() ? MacClipboard.ChangeCount : 0;
+            return OperatingSystem.IsMacOS() ? MacClipboard.ChangeCount : OperatingSystem.IsLinux() ? LinuxDesk.Changes : 0;
         }
     }
 
@@ -41,6 +41,12 @@ internal static class NativeClipboard
         if (OperatingSystem.IsWindows())
         {
             return WindowsClipboard.Read(includeImages);
+        }
+
+        if (OperatingSystem.IsLinux())
+        {
+            var clip = LinuxDesk.Read(includeImages);
+            return new ClipboardSnapshot(clip.Text, clip.Png, false, clip.IsSecret);
         }
 
         return OperatingSystem.IsMacOS() ? MacClipboard.Read(includeImages) : ClipboardSnapshot.Empty;
@@ -60,6 +66,10 @@ internal static class NativeClipboard
         {
             MacClipboard.WriteText(text);
         }
+        else if (OperatingSystem.IsLinux())
+        {
+            LinuxDesk.Write(text, null);
+        }
     }
 
     public static void WriteImage(byte[] png)
@@ -75,6 +85,10 @@ internal static class NativeClipboard
         else if (OperatingSystem.IsMacOS())
         {
             MacClipboard.WriteImage(png);
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            LinuxDesk.Write(null, png);
         }
     }
 

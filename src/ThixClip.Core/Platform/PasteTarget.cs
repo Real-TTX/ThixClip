@@ -20,10 +20,14 @@ public static class PasteTarget
         {
             MacPaste.RememberForeground();
         }
+        else
+        {
+            LinuxDesk.RememberFront();
+        }
     }
 
     /// <summary>False on macOS until the user allows ThixClip to control the computer (accessibility).</summary>
-    public static bool CanSendKeys => !OperatingSystem.IsMacOS() || MacPaste.IsAllowed;
+    public static bool CanSendKeys => OperatingSystem.IsMacOS() ? MacPaste.IsAllowed : !OperatingSystem.IsLinux() || LinuxDesk.CanGrab;
 
     /// <summary>macOS: show the system prompt for the accessibility permission.</summary>
     public static void RequestKeyPermission()
@@ -42,7 +46,7 @@ public static class PasteTarget
             return WindowsPaste.PasteAsync();
         }
 
-        return OperatingSystem.IsMacOS() ? MacPaste.PasteAsync() : Task.CompletedTask;
+        return OperatingSystem.IsMacOS() ? MacPaste.PasteAsync() : LinuxDesk.PasteAsync();
     }
 
     /// <summary>Only brings the remembered app back (macOS; Windows does that by itself when ThixClip hides).</summary>
@@ -51,6 +55,10 @@ public static class PasteTarget
         if (OperatingSystem.IsMacOS())
         {
             MacPaste.ActivatePrevious();
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            LinuxDesk.ReturnToFront();
         }
     }
 }

@@ -1,5 +1,6 @@
 using ThixClip.Core.Infrastructure;
 using ThixClip.Core.Models;
+using ThixClip.Core.Platform;
 using ThixClip.Core.Platform.Mac;
 using ThixClip.Core.Platform.Windows;
 
@@ -173,6 +174,10 @@ public static class HotkeyService
         {
             MacHotkey.Unregister();
         }
+        else
+        {
+            LinuxDesk.Unregister();
+        }
 
         Active = null;
     }
@@ -187,6 +192,10 @@ public static class HotkeyService
         else if (OperatingSystem.IsMacOS())
         {
             MacHotkey.Suspend(suspended);
+        }
+        else
+        {
+            LinuxDesk.Suspend(suspended);
         }
     }
 
@@ -229,7 +238,7 @@ public static class HotkeyService
             return MacHotkey.Register(MacKeyCode(hotkey.Key), modifiers, pressed);
         }
 
-        return false;
+        return OperatingSystem.IsLinux() && LinuxDesk.Register(hotkey.Key, hotkey.Control, hotkey.Alt, hotkey.Shift, hotkey.Meta, pressed);
     }
 
     private static string? NormalizeKey(string part)
