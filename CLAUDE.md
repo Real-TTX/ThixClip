@@ -34,6 +34,11 @@ rules DESK, TRAY and SETUP (MatDesign docs/DESKTOP.md).
   `ExpireLink` play the person in the browser, `LeaveHandoff` plays MatLauncher; the hand-overs live in the test folder), `/api/v1/clip/settings`, changes, a real long poll, push, images.
   `THIXCLIP_CLOUD_URL` / `_USER` / `_PASSWORD` enable `CloudEndToEndTests` (two devices against a real MatCloud, e.g. the local
   stack, an account with a password).
+- **UI tests** (`[AvaloniaFact]`) run on the UI thread, so the app goes on only when the test lets it: through `Settle`, `WaitUntil` and `RunFor` of
+  `UiLoop` (`using static ThixClip.Tests.UiLoop;`), never through a pump of their own. `Dispatcher.RunJobs` looks at the timers only after a job it ran:
+  in a window at rest no `DispatcherTimer` fired. `TestData` begins and ends every test: it waits until the app of the UI test before is gone, and closes
+  the windows a test left (`UiTestApp`; `UiTestAppTests` holds both). Every step that runs tests has `timeout-minutes` and `--blame-hang-timeout`
+  (`WorkflowTests`): a test that hangs is named and ends the job.
 - **The cloud is MatCloud** (`../MatCloud`, its own tests and docs). Run it locally – always rebuilt and redeployed –
   with `../MatCloud/scripts/redeploy.ps1` (http://localhost:4950).
 - **The MatCloud contract** (`src/ThixClip.Contract/MatCloud/`: `CloudContract`, `CloudApps`, the sign-in DTOs, `MatCloudClient`,

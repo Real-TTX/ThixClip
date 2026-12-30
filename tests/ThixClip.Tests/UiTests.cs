@@ -11,19 +11,9 @@ using ThixClip.Core.Business;
 using ThixClip.Core.Infrastructure;
 using ThixClip.Core.Models;
 using ThixClip.Pages;
-
-[assembly: AvaloniaTestApplication(typeof(ThixClip.Tests.UiTestApp))]
+using static ThixClip.Tests.UiLoop;
 
 namespace ThixClip.Tests;
-
-/// <summary>The real app (App.axaml, themes, pages) rendered headless with Skia: real pixels, no screen needed.</summary>
-public static class UiTestApp
-{
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>()
-            .UseSkia()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
-}
 
 /// <summary>
 /// The main window driven by the keyboard like a user would, and screenshots of every page in light and dark
@@ -773,7 +763,7 @@ public sealed class UiTests
         {
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(waitForImages ? 40 : 15);
+            RunFor(TimeSpan.FromMilliseconds(waitForImages ? 40 : 15));
         }
 
         Dispatcher.UIThread.RunJobs();

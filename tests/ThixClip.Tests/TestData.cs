@@ -16,6 +16,7 @@ internal sealed class TestData : IDisposable
 {
     public TestData()
     {
+        UiTestApp.BeginTest();
         Folder = Path.Combine(Path.GetTempPath(), "thixclip-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Folder);
         HistoryStore.Close();
@@ -40,6 +41,18 @@ internal sealed class TestData : IDisposable
     public FakeClipboard Clipboard { get; }
 
     public void Dispose()
+    {
+        try
+        {
+            UiTestApp.CloseWindows();
+        }
+        finally
+        {
+            Restore();
+        }
+    }
+
+    private void Restore()
     {
         SyncService.Stop();
         HistoryStore.Close();
