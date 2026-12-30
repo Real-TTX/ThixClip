@@ -191,7 +191,7 @@ public static class SyncService
     {
         var cloud = SettingsService.Get().Cloud;
         Stop();
-        if (cloud.IsConnected && ReadToken(cloud) is { } token)
+        if (cloud.IsConnected && await Task.Run(() => ReadToken(cloud)) is { } token)
         {
             try
             {
@@ -264,7 +264,7 @@ public static class SyncService
     internal static async Task PushRetentionAsync(int days)
     {
         var cloud = SettingsService.Get().Cloud;
-        if (!cloud.IsConnected || ReadToken(cloud) is not { } token)
+        if (!cloud.IsConnected || await Task.Run(() => ReadToken(cloud)) is not { } token)
         {
             return;
         }
@@ -373,6 +373,12 @@ public static class SyncService
 
             var cloud = SettingsService.Get().Cloud;
             var token = ReadToken(cloud);
+            if (cloud.IsConnected && token is null && OperatingSystem.IsLinux() && await LinuxApp.WaitForKeyringAsync(stopToken,
+                    () => SetStatus(new SyncStatus(CloudState.Offline, T("Schlüsselbund gesperrt – zum Entsperren die App neu starten", "Keyring locked – restart the app to unlock it"), _status.LastSync))))
+            {
+                continue; // still signed in: a computer that signs in without a password has a closed keyring
+            }
+
             if (!cloud.IsConnected || token is null)
             {
                 SignedOut(cloud, T("Der Zugang zur Cloud fehlt – bitte neu anmelden.", "Access to the cloud is missing – please sign in again."));
