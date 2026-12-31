@@ -67,7 +67,8 @@ jobs:
       # The business layer, the migrations (a new database and the take-over of MatCloud's tables), the device API and the pages in a test host,
       # the rules of the layers.
       - name: Test ThixClip.Web
-        run: dotnet test tests/ThixClip.Web.Tests -c Release --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixClip.Web.Tests -c Release --logger GitHubActions --blame-hang-timeout 8m
         env:
           THIXCLIP_TEST_DB: Host=localhost;Port=5432;Username=postgres;Password=thixclip-ci
 
@@ -100,7 +101,8 @@ jobs:
       # The adapter needs MatCloud's module SDK from GitHub Packages: built (and the module published) once Directory.Build.props names its version.
       - name: Test the adapter
         if: steps.ver.outputs.sdk != ''
-        run: dotnet test tests/ThixClip.CloudModule.Tests -c Release --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixClip.CloudModule.Tests -c Release --logger GitHubActions --blame-hang-timeout 8m
 
       - name: Build and pack the adapter
         if: steps.ver.outputs.sdk != ''

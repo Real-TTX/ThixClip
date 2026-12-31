@@ -5,12 +5,12 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MatDesktop;
 using ThixClip.Core.Business;
 using ThixClip.Core.Models;
 using ThixClip.Pages;
+using static ThixClip.Tests.UiLoop;
 
 namespace ThixClip.Tests;
 
@@ -172,19 +172,6 @@ public sealed partial class LanguageTests : IDisposable
         Assert.DoesNotMatch(Umlaut(), Ui.RetentionText(0));
         Assert.DoesNotMatch(GermanWord(), Ui.RetentionText(7));
         Assert.DoesNotMatch(GermanWord(), Ui.PauseShortcut);
-    }
-
-    private static void Settle(Window window)
-    {
-        for (var round = 0; round < 8; round++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(15);
-        }
-
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
     }
 
     /// <summary>What a person reads or hears in a window, as it is drawn now.</summary>

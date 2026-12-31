@@ -11,19 +11,9 @@ using ThixClip.Core.Business;
 using ThixClip.Core.Infrastructure;
 using ThixClip.Core.Models;
 using ThixClip.Pages;
-
-[assembly: AvaloniaTestApplication(typeof(ThixClip.Tests.UiTestApp))]
+using static ThixClip.Tests.UiLoop;
 
 namespace ThixClip.Tests;
-
-/// <summary>The real app (App.axaml, themes, pages) rendered headless with Skia: real pixels, no screen needed.</summary>
-public static class UiTestApp
-{
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>()
-            .UseSkia()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
-}
 
 /// <summary>
 /// The main window driven by the keyboard like a user would, and screenshots of every page in light and dark
@@ -252,10 +242,10 @@ public sealed class UiTests
         dialog.KeyPressQwerty(PhysicalKey.ArrowUp, RawInputModifiers.None);
         Settle(dialog);
         dialog.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        AssertNote("3 Einträge gelöscht.", history);
         Settle(window);
         Assert.Empty(window.OwnedWindows);
         Assert.Equal(4, ClipService.Count);
-        Assert.Equal("3 Einträge gelöscht.", history.SubtitleText.Text);
         Assert.True(history.Selected!.IsFavorite, "the newest entry left is chosen");
         Assert.True(window.SearchBox.IsFocused, "the keyboard goes on in the search field");
         window.Close();
@@ -430,9 +420,9 @@ public sealed class UiTests
         window.ShowFromTray(rememberForeground: false);
         Settle(window);
         window.KeyPressQwerty(PhysicalKey.C, CommandModifier);
+        AssertNote("In die Zwischenablage kopiert.", (HistoryPage)window.PageHost.Content!);
         Settle(window);
         Assert.True(window.IsVisible);
-        Assert.Equal("In die Zwischenablage kopiert.", ((HistoryPage)window.PageHost.Content!).SubtitleText.Text);
         window.Close();
     }
 
@@ -540,7 +530,7 @@ public sealed class UiTests
         page.BrowserConnectButton.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         WaitUntil(window, () => page.BrowserCode.IsVisible);
         cloud.ApproveLink(page.BrowserCodeText.Text!);
-        WaitUntil(window, () => page.CloudConnected.IsVisible, TimeSpan.FromSeconds(5));
+        WaitUntil(window, () => page.CloudConnected.IsVisible);
         Assert.True(SettingsService.Get().Cloud.IsConnected);
         Assert.Equal("https://clip.example.test", page.CloudServerText.Text);
         Assert.Equal("Anna (anna)", page.CloudAccountText.Text);
@@ -756,14 +746,19 @@ public sealed class UiTests
         return window;
     }
 
-    /// <summary>Runs the dispatcher until the condition holds (debounce timers, background work), at most two seconds (or <paramref name="limit"/>).</summary>
-    private static void WaitUntil(Window window, Func<bool> condition, TimeSpan? limit = null)
+    /// <summary>
+    /// The note in place of the subtitle. The page takes it back after 2.5 seconds, and a busy computer can need longer than that for one
+    /// <see cref="Settle(Window, bool)"/>: so this looks after every step, and comes first.
+    /// </summary>
+    private static void AssertNote(string note, HistoryPage history)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        while (!condition() && watch.Elapsed < (limit ?? TimeSpan.FromSeconds(2)))
+        while (history.SubtitleText.Text != note && watch.Elapsed < TimeSpan.FromSeconds(20))
         {
-            Settle(window);
+            RunFor(TimeSpan.FromMilliseconds(5));
         }
+
+        Assert.Equal(note, history.SubtitleText.Text);
     }
 
     /// <summary>Lets the dispatcher, the debounce timers and (optionally) the background image decoding finish.</summary>
@@ -773,7 +768,7 @@ public sealed class UiTests
         {
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(waitForImages ? 40 : 15);
+            RunFor(TimeSpan.FromMilliseconds(waitForImages ? 40 : 15));
         }
 
         Dispatcher.UIThread.RunJobs();

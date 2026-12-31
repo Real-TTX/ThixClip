@@ -120,7 +120,8 @@ jobs:
       # Business layer, sync against an in-memory cloud and the UI rendered headless. The end-to-end test against a
       # running cloud needs THIXCLIP_CLOUD_URL and is skipped here.
       - name: Test
-        run: dotnet test tests/ThixClip.Tests/ThixClip.Tests.csproj -c Release --no-build --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixClip.Tests/ThixClip.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 8m
         env:
           THIXCLIP_SCREENSHOTS: ${{ github.workspace }}/screenshots
 
@@ -179,7 +180,8 @@ jobs:
 
       # The same tests as on Windows, here with the macOS defaults (Ctrl+Option+V, Keychain, LaunchAgent).
       - name: Test
-        run: dotnet test tests/ThixClip.Tests/ThixClip.Tests.csproj -c Release --no-build --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixClip.Tests/ThixClip.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 8m
         env:
           THIXCLIP_SCREENSHOTS: ${{ github.workspace }}/screenshots
 
@@ -226,7 +228,8 @@ jobs:
 
       # The same tests as on Windows, here on Linux.
       - name: Test
-        run: dotnet test tests/ThixClip.Tests/ThixClip.Tests.csproj -c Release --no-build --logger GitHubActions
+        timeout-minutes: 25
+        run: dotnet test tests/ThixClip.Tests/ThixClip.Tests.csproj -c Release --no-build --logger GitHubActions --blame-hang-timeout 8m
         env:
           THIXCLIP_SCREENSHOTS: ${{ github.workspace }}/screenshots
 
@@ -243,7 +246,7 @@ jobs:
           sway -c /dev/null > sway.txt 2>&1 &
           for _ in $(seq 60); do [ ! -S "$XDG_RUNTIME_DIR/wayland-1" ] || break; sleep 0.2; done
           [ -S "$XDG_RUNTIME_DIR/wayland-1" ] || { cat sway.txt; exit 1; }
-          WAYLAND_DISPLAY=wayland-1 THIXCLIP_WAYLAND_TEST=1 dotnet test tests/ThixClip.Tests/ThixClip.Tests.csproj -c Release --no-build --logger GitHubActions --filter LinuxClipboardTests
+          WAYLAND_DISPLAY=wayland-1 THIXCLIP_WAYLAND_TEST=1 dotnet test tests/ThixClip.Tests/ThixClip.Tests.csproj -c Release --no-build --logger GitHubActions --filter LinuxClipboardTests --blame-hang-timeout 8m
 
       - name: Publish and package (x64)
         if: ${{ !cancelled() }}
